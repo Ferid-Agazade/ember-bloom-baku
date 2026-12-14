@@ -63,7 +63,7 @@
 </div></section>
 <section id="visit" class="visit"><div class="wrap">
  <h2 class="rv" data-ru="Контакты">Visit</h2>
- <dl class="rv"><div><dt data-ru="Адрес">Address</dt><dd data-ru="[Ваш адрес]">[Your street address]</dd></div><div><dt data-ru="Часы работы">Hours</dt><dd data-ru="[Часы работы]">[Opening hours]</dd></div><div><dt data-ru="Телефон">Phone</dt><dd data-ru="[Номер телефона]">[Phone number]</dd></div><div><dt data-ru="Эл. почта">Email</dt><dd data-ru="[Адрес эл. почты]">[Email address]</dd></div><div><dt data-ru="Соцсети">Social</dt><dd data-ru="[Ник в Instagram]">[Instagram handle]</dd></div></dl>
+ <dl class="rv"><div><dt data-ru="Адрес">Address</dt><dd data-ru="[Ваш адрес]">??. ?????? 68 (??????? ????????), ????</dd></div><div><dt data-ru="Часы работы">Hours</dt><dd data-ru="[Часы работы]">?????????: 08:00 ? 23:00</dd></div><div><dt data-ru="Телефон">Phone</dt><dd data-ru="[Номер телефона]">+994 50 555 01 01</dd></div><div><dt data-ru="Эл. почта">Email</dt><dd data-ru="[Адрес эл. почты]">[Email address]</dd></div><div><dt data-ru="Соцсети">Social</dt><dd data-ru="[Ник в Instagram]">[Instagram handle]</dd></div></dl>
  <div class="map rv" data-ru="[Карта: вставьте ссылку или iframe]">[Map embed: paste your map link or iframe here]</div>
 </div></section>
 </main>
@@ -76,5 +76,42 @@
  <p class="fine" data-ru="Демо-корзина: оплата не принимается, заказ в кафе не отправляется.">Demonstration basket: no payment is taken and no order is sent to the caf&eacute;.</p>
  <button class="btn ghost" id="clear" type="button" data-ru="Очистить корзину">Empty basket</button>
 </aside>
+
+<div id="custModal" class="cust-modal" hidden>
+  <div class="cust-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 id="custTitle">????????? ???????</h3>
+      <button type="button" id="custClose" style="background:none;border:0;font-size:1.3rem;cursor:pointer">?</button>
+    </div>
+    <div class="cust-grp">
+      <label>?????? / Size / ?l??</label>
+      <div class="cust-opts" id="optSize">
+        <button type="button" data-v="S" data-p="0" class="act">S (250 ??)</button>
+        <button type="button" data-v="M (+1.00 ?)" data-p="1">M +1.00 ?</button>
+        <button type="button" data-v="L (+2.00 ?)" data-p="2">L +2.00 ?</button>
+      </div>
+    </div>
+    <div class="cust-grp">
+      <label>?????? / Milk / S?d</label>
+      <div class="cust-opts" id="optMilk">
+        <button type="button" data-v="" data-p="0" class="act">???????</button>
+        <button type="button" data-v="???????" data-p="1.2">??????? +1.20 ?</button>
+        <button type="button" data-v="??????????" data-p="1.5">?????????? +1.50 ?</button>
+        <button type="button" data-v="??? ???????" data-p="1">??? ??????? +1.00 ?</button>
+      </div>
+    </div>
+    <div class="cust-grp">
+      <label>??????? / Extras / ?lav?l?r</label>
+      <div class="cust-opts" id="optExtra">
+        <button type="button" data-v="" data-p="0" class="act">??? ???????</button>
+        <button type="button" data-v="??????? ????????" data-p="1.5">+ ??? ???????? +1.50 ?</button>
+        <button type="button" data-v="????? ?????? ?????" data-p="1">????? ????? +1.00 ?</button>
+        <button type="button" data-v="??????? ????????" data-p="1">???????? +1.00 ?</button>
+      </div>
+    </div>
+    <button type="button" id="custConfirm" class="btn" style="width:100%;text-align:center">???????? ? ???????</button>
+  </div>
+</div>
+
 </body>
 </html>
