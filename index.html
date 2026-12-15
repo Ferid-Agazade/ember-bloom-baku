@@ -16,16 +16,16 @@
 <script defer src="main.js"></script>
 </head>
 <body>
-<a class="skip" href="#menu" data-ru="Перейти к меню">Skip to the menu</a>
+<a class="skip" href="#menu" data-ru="Перейти к меню" data-az="Menyuya keç">Skip to the menu</a>
 <header class="nav" id="top">
  <a class="logo" href="#home">Ember <i>&amp;</i> Bloom</a>
- <nav id="nav" aria-label="Main" data-ru-aria="Основное"><a href="#home" data-ru="Главная">Home</a><a href="#menu" data-ru="Меню">Menu</a><a href="#story" data-ru="История">Story</a><a href="#visit" data-ru="Контакты">Visit</a></nav>
- <button class="cartbtn" id="lang" type="button" aria-label="Switch language">RU</button>
- <button class="cartbtn" id="cartOpen" type="button" aria-label="Open basket" data-ru-aria="Открыть корзину"><span data-ru="Корзина">Basket</span> <b id="cartCount">0</b></button>
+ <nav id="nav" aria-label="Main" data-ru-aria="Основное" data-az-aria="Əsas"><a href="#home" data-ru="Главная" data-az="Ana səhifə">Home</a><a href="#menu" data-ru="Меню" data-az="Menyu">Menu</a><a href="#story" data-ru="Вкусы" data-az="Dadlar">Flavours</a><a href="#visit" data-ru="Контакты" data-az="Əlaqə">Visit</a></nav>
+ <select class="cartbtn" id="lang" aria-label="Dil / Язык / Language"><option value="az">AZ</option><option value="ru">RU</option><option value="en">EN</option></select>
+ <button class="cartbtn" id="cartOpen" type="button" aria-label="Open basket" data-ru-aria="Открыть корзину" data-az-aria="Səbəti aç"><span data-ru="Корзина" data-az="Səbət">Basket</span> <b id="cartCount">0</b></button>
  <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><span></span><span></span></button>
 </header>
 <main>
-<section id="home" class="stage" aria-label="Flagship drinks" data-ru-aria="Фирменные напитки">
+<section id="home" class="stage" aria-label="Flagship drinks" data-ru-aria="Фирменные напитки" data-az-aria="Xüsusi içkilər">
  <div class="vids" id="vids" aria-hidden="true">
  <video class="on" style="--fx:70%" src="cherry-espresso.mp4" poster="cherry-espresso.jpg" muted loop playsinline autoplay preload="auto"></video>
  <video style="--fx:64%" src="mocha.mp4" poster="mocha.jpg" muted loop playsinline preload="metadata"></video>
@@ -33,85 +33,45 @@
  <video style="--fx:65%" src="matcha.mp4" poster="matcha.jpg" muted loop playsinline preload="metadata"></video>
  </div>
  <div class="copy" id="copy" aria-live="polite">
-  <h1 data-ru="Кофе за гранью обычного.">Coffee, beyond the ordinary.</h1>
+  <h1 data-ru="Кофейня в Баку" data-az="Bakıda qəhvə evi">Coffee in Baku</h1>
   <h2 id="dName">Cherry Espresso</h2>
   <p class="notes" id="dNotes"></p>
   <p id="dDesc"></p>
-  <div class="cta"><a class="btn" href="#menu" data-ru="Смотреть меню">Explore the menu</a><button class="btn ghost" id="dAdd" type="button">Add to basket</button></div>
+  <div class="cta"><a class="btn" href="#menu" data-ru="Смотреть меню" data-az="Menyuya bax">Explore the menu</a><button class="btn ghost" id="dAdd" type="button">Add to basket</button></div>
  </div>
  <div class="ctrl">
-  <button class="rb" id="prev" type="button" aria-label="Previous drink" data-ru-aria="Предыдущий напиток">&#8249;</button>
-  <div id="tabs" role="group" aria-label="Flagship drinks" data-ru-aria="Фирменные напитки"></div>
-  <button class="rb" id="next" type="button" aria-label="Next drink" data-ru-aria="Следующий напиток">&#8250;</button>
-  <a class="scroll" href="#menu" data-ru="Вниз">Scroll</a>
+  <button class="rb" id="prev" type="button" aria-label="Previous drink" data-ru-aria="Предыдущий напиток" data-az-aria="Əvvəlki içki">&#8249;</button>
+  <div id="tabs" role="group" aria-label="Flagship drinks" data-ru-aria="Фирменные напитки" data-az-aria="Xüsusi içkilər"></div>
+  <button class="rb" id="next" type="button" aria-label="Next drink" data-ru-aria="Следующий напиток" data-az-aria="Növbəti içki">&#8250;</button>
+  <a class="scroll" href="#menu" data-ru="Вниз" data-az="Aşağı">Scroll</a>
  </div>
 </section>
-<div class="ribbon" aria-hidden="true"><div><span data-ru="Вишня Какао Лёд Матча Крема Пена ">Cherry&emsp;Cocoa&emsp;Ice&emsp;Matcha&emsp;Crema&emsp;Foam&emsp;</span><span data-ru="Вишня Какао Лёд Матча Крема Пена ">Cherry&emsp;Cocoa&emsp;Ice&emsp;Matcha&emsp;Crema&emsp;Foam&emsp;</span></div></div>
+<div class="ribbon" aria-hidden="true"><div><span data-ru="Вишня Какао Лёд Матча Крема Пена " data-az="Albalı Kakao Buz Matça Krem Köpük ">Cherry&emsp;Cocoa&emsp;Ice&emsp;Matcha&emsp;Crema&emsp;Foam&emsp;</span><span data-ru="Вишня Какао Лёд Матча Крема Пена " data-az="Albalı Kakao Buz Matça Krem Köpük ">Cherry&emsp;Cocoa&emsp;Ice&emsp;Matcha&emsp;Crema&emsp;Foam&emsp;</span></div></div>
 <section id="menu" class="menu"><div class="wrap">
- <h2 class="rv" data-ru="Наше меню">Pour, press, pull.</h2>
- <p class="sub rv" data-ru="Цены демонстрационные.">Prices are demonstration values.</p>
- <div class="tools rv"><div class="chips" id="chips" role="group" aria-label="Menu categories" data-ru-aria="Категории меню"></div>
- <label class="srch"><span class="sr" data-ru="Поиск по меню">Search the menu</span><input id="q" type="search" placeholder="Search the menu" data-ru-ph="Поиск по меню" autocomplete="off"></label></div>
+ <h2 class="rv" data-ru="Наше меню" data-az="Menyumuz">Our menu</h2>
+ <p class="sub rv" data-ru="Цены демонстрационные." data-az="Qiymətlər nümunə üçündür.">Prices are demonstration values.</p>
+ <div class="tools rv"><div class="chips" id="chips" role="group" aria-label="Menu categories" data-ru-aria="Категории меню" data-az-aria="Menyu bölmələri"></div>
+ <label class="srch"><span class="sr" data-ru="Поиск по меню" data-az="Menyuda axtar">Search the menu</span><input id="q" type="search" placeholder="Search the menu" data-ru-ph="Поиск по меню" data-az-ph="Menyuda axtar" autocomplete="off"></label></div>
  <p id="found" class="sr" role="status"></p>
  <ul id="items" class="items"></ul>
 </div></section>
-<section id="story" class="story"><div class="ring" data-par="-.1" aria-hidden="true"></div><div class="wrap">
- <h2 class="rv" data-ru="Ритуал, а не спешка.">A ritual, not a rush.</h2>
- <p class="lead rv" data-ru="Ember &amp; Bloom построен на одной идее: чашка заслуживает такой же заботы, как тарелка. Шоты тянутся неспешно, молоко отмеряется, а каждый напиток задуман так, чтобы им любовались до первого глотка.">Ember &amp; Bloom is a coffee house built on one idea: a cup deserves the care of a plate. Shots are pulled slowly, milk is measured, and every drink is designed to be looked at before it is tasted.</p>
- <div class="pillars rv"><div><h3 data-ru="Мастерство">Craft</h3><p data-ru="Настроенный эспрессо и выверенное молоко, без поблажек.">Dialled-in shots and measured milk, with no shortcuts.</p></div><div><h3 data-ru="Ритуал">Ritual</h3><p data-ru="Пауза в течение дня, которую стоит беречь.">A pause in the day that is worth protecting.</p></div><div><h3 data-ru="Атмосфера">Atmosphere</h3><p data-ru="Тёплый свет, тихий звук и удобные места.">Warm light, low sound and good seats.</p></div></div>
- <p class="fine rv" data-ru="Концептуальный текст. Замените его настоящей историей перед запуском.">Concept copy. Replace it with your real story before launch.</p>
-</div></section>
+<section id="story" class="story"><div class="ring" aria-hidden="true"></div><div class="wrap">
+<h2 class="rv" data-ru="Четыре вкуса" data-az="Dörd dad">Four flavours</h2>
+<p class="lead rv" data-ru="Если любите кислинку, попробуйте двойной эспрессо с вишней. За мягким вкусом приходите на мокко с тёмным шоколадом. А в жаркий день выбирайте между холодным латте и матчей со льдом." data-az="Turşməzə dadı sevirsinizsə, albalılı ikiqat espressonu sınayın. Daha yumşaq dad üçün tünd şokoladlı mokkanı seçin. İsti günlərdə isə buzlu latte və ya buzlu matça yaxşı seçimdir.">Try double espresso with cherry for a tart finish, or dark chocolate mocha for a softer cup. On warm days, pick an iced latte or matcha over ice.</p></div></section>
 <section id="visit" class="visit"><div class="wrap">
- <h2 class="rv" data-ru="Контакты">Visit</h2>
- <dl class="rv"><div><dt data-ru="Адрес">Address</dt><dd data-ru="[Ваш адрес]">??. ?????? 68 (??????? ????????), ????</dd></div><div><dt data-ru="Часы работы">Hours</dt><dd data-ru="[Часы работы]">?????????: 08:00 ? 23:00</dd></div><div><dt data-ru="Телефон">Phone</dt><dd data-ru="[Номер телефона]">+994 50 555 01 01</dd></div><div><dt data-ru="Эл. почта">Email</dt><dd data-ru="[Адрес эл. почты]">[Email address]</dd></div><div><dt data-ru="Соцсети">Social</dt><dd data-ru="[Ник в Instagram]">[Instagram handle]</dd></div></dl>
- <div class="map rv" data-ru="[Карта: вставьте ссылку или iframe]">[Map embed: paste your map link or iframe here]</div>
-</div></section>
-</main>
-<footer><p data-ru="© Ember &amp; Bloom, концептуальный сайт. Цены демонстрационные, платежи не принимаются.">&copy; Ember &amp; Bloom, a concept website. Prices are demonstrations and no payments are processed.</p></footer>
+<h2 data-ru="Контакты" data-az="Əlaqə">Contact</h2>
+<dl><div><dt>Ember &amp; Bloom</dt><dd data-ru="Баку" data-az="Bakı">Baku</dd></div>
+<div><dt>WhatsApp</dt><dd data-ru="Номер подключается за 5 минут" data-az="Nömrə 5 dəqiqəyə qoşulur">Number connected in 5 minutes</dd></div></dl>
+<a class="btn" href="#menu" data-ru="Открыть меню" data-az="Menyunu aç">Open menu</a></div></section></main>
+<footer>Ember &amp; Bloom · <span data-ru="Демонстрация меню. Оплата не принимается." data-az="Menyu nümunəsidir. Ödəniş qəbul edilmir.">Sample menu. No payments are taken.</span></footer>
 <div class="scrim" id="scrim" hidden></div>
-<aside id="cart" class="cart" aria-labelledby="cartH" inert>
- <div class="ch"><h2 id="cartH" data-ru="Ваша корзина">Your basket</h2><button id="cartClose" type="button" aria-label="Close basket" data-ru-aria="Закрыть корзину">&#10005;</button></div>
- <ul id="cartList"></ul>
- <p class="tot"><span data-ru="Итого">Subtotal</span> <b id="sub">$0.00</b></p>
- <p class="fine" data-ru="Демо-корзина: оплата не принимается, заказ в кафе не отправляется.">Demonstration basket: no payment is taken and no order is sent to the caf&eacute;.</p>
- <button class="btn ghost" id="clear" type="button" data-ru="Очистить корзину">Empty basket</button>
-</aside>
-
-<div id="custModal" class="cust-modal" hidden>
-  <div class="cust-box">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <h3 id="custTitle">????????? ???????</h3>
-      <button type="button" id="custClose" style="background:none;border:0;font-size:1.3rem;cursor:pointer">?</button>
-    </div>
-    <div class="cust-grp">
-      <label>?????? / Size / ?l??</label>
-      <div class="cust-opts" id="optSize">
-        <button type="button" data-v="S" data-p="0" class="act">S (250 ??)</button>
-        <button type="button" data-v="M (+1.00 ?)" data-p="1">M +1.00 ?</button>
-        <button type="button" data-v="L (+2.00 ?)" data-p="2">L +2.00 ?</button>
-      </div>
-    </div>
-    <div class="cust-grp">
-      <label>?????? / Milk / S?d</label>
-      <div class="cust-opts" id="optMilk">
-        <button type="button" data-v="" data-p="0" class="act">???????</button>
-        <button type="button" data-v="???????" data-p="1.2">??????? +1.20 ?</button>
-        <button type="button" data-v="??????????" data-p="1.5">?????????? +1.50 ?</button>
-        <button type="button" data-v="??? ???????" data-p="1">??? ??????? +1.00 ?</button>
-      </div>
-    </div>
-    <div class="cust-grp">
-      <label>??????? / Extras / ?lav?l?r</label>
-      <div class="cust-opts" id="optExtra">
-        <button type="button" data-v="" data-p="0" class="act">??? ???????</button>
-        <button type="button" data-v="??????? ????????" data-p="1.5">+ ??? ???????? +1.50 ?</button>
-        <button type="button" data-v="????? ?????? ?????" data-p="1">????? ????? +1.00 ?</button>
-        <button type="button" data-v="??????? ????????" data-p="1">???????? +1.00 ?</button>
-      </div>
-    </div>
-    <button type="button" id="custConfirm" class="btn" style="width:100%;text-align:center">???????? ? ???????</button>
-  </div>
-</div>
-
-</body>
-</html>
+<aside id="cart" class="cart" role="dialog" aria-modal="true" aria-labelledby="cartH" inert>
+<div class="ch"><h2 id="cartH" data-ru="Ваша корзина" data-az="Səbətiniz">Your basket</h2><button id="cartClose" aria-label="Close basket" data-ru-aria="Закрыть корзину" data-az-aria="Səbəti bağla">×</button></div>
+<ul id="cartList"></ul><p class="tot"><span data-ru="Итого" data-az="Cəmi">Total</span><b id="sub">0 ₼</b></p>
+<p class="fine" data-ru="Откроется черновик. Выберите получателя в WhatsApp." data-az="Mesaj hazır olacaq. WhatsApp-da alıcını seçin.">Choose the recipient in WhatsApp and review the draft.</p>
+<a id="waOrderBtn" class="wa-btn" target="_blank" rel="noopener noreferrer" data-ru="Заказать в WhatsApp" data-az="WhatsApp ilə sifariş et">Order via WhatsApp</a>
+<button class="btn ghost" id="clear" data-ru="Очистить корзину" data-az="Səbəti boşalt">Empty basket</button></aside>
+<dialog id="custModal" aria-labelledby="custTitle"><div class="cust-box">
+<div class="ch"><h3 id="custTitle"></h3><button id="custClose" aria-label="Close" data-ru-aria="Закрыть" data-az-aria="Bağla">×</button></div>
+<div id="choice"></div><button id="custConfirm" class="btn"></button></div></dialog>
+</body></html>

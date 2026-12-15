@@ -3,42 +3,60 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SAVE=!!(navigator.connection&&navigator.connection.saveData),PLAY=!RM&&!SAVE;
-const money=n=>n.toFixed(2)+' ?';
+const money=n=>n.toFixed(2)+' ₼';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const stage=$('#home'),copy=$('#copy'),MENU=window.MENU||[],MRU=window.MENU_RU||{};
+const stage=$('#home'),copy=$('#copy'),MENU=window.MENU||[],local=window.LOCAL_MENU;
 let sp=0,cur=0,inView=true,lang='en';
-try{lang=localStorage.getItem('eb-lang')||((navigator.language||'').toLowerCase().startsWith('ru')?'ru':'en')}catch(e){}
 
-/* ---------- interface strings (static text lives in index.html as data-ru attributes) ---------- */
-const ST={
- en:{add:'Add to basket',added:'Added',addBtn:'Add',open:'Open menu',close:'Close menu',empty:'Your basket is empty. Add a drink from the menu.',none:'Nothing matches. Try another word or category.',shown:'items shown',less:'Remove one',more:'Add one',addTo:'Add to basket:',flag:'Flagship',sw:'Switch to Russian',show:'Show',title:'Ember & Bloom | Coffee, beyond the ordinary'},
- ru:{add:'В корзину',added:'Добавлено',addBtn:'Добавить',open:'Открыть меню',close:'Закрыть меню',empty:'Корзина пуста. Добавьте напиток из меню.',none:'Ничего не найдено. Попробуйте другое слово или раздел.',shown:'позиций показано',less:'Убрать одну:',more:'Добавить одну:',addTo:'Добавить в корзину:',flag:'Фирменный',sw:'Switch to English',show:'Показать',title:'Ember & Bloom | Кофе за гранью обычного'}
+const languages=['az','ru','en'];
+const langKey='ember-bloom.lang.v3';
+lang=new URLSearchParams(location.search).get('lang');
+if(!languages.includes(lang))try{lang=localStorage.getItem(langKey)}catch{}
+if(!languages.includes(lang))lang='az';
+function pick(az,ru,en){return {az,ru,en}[lang]}
+const labels={
+ add:['Səbətə əlavə et','В корзину','Add to basket'], addBtn:['Əlavə et','Добавить','Add'],
+ open:['Menyunu aç','Открыть меню','Open menu'],close:['Menyunu bağla','Закрыть меню','Close menu'],
+ empty:['Səbət boşdur','Корзина пуста','Your basket is empty'],none:['Heç nə tapılmadı','Ничего не найдено','No results'],
+ shown:['nəticə','позиций','items'],less:['Birini çıxar','Убрать одну','Remove one'],more:['Birini artır','Добавить одну','Add one'],
+ addTo:['Əlavə et','Добавить','Add'],flag:['Xüsusi','Фирменный','Signature'],show:['Göstər','Показать','Show'],
+ title:['Bakıda qəhvə evi','Кофейня в Баку','Coffee in Baku'],order:['Salam! Sifariş vermək istəyirəm.','Здравствуйте! Хочу сделать заказ.','Hello! I would like to order.'],total:['Cəmi','Итого','Total']
 };
-const t=k=>ST[lang][k];
+const t=k=>pick(...labels[k]);
+const info=m=>{const [rn,rd,an,ad]=local[MENU.indexOf(m)];return pick([an,ad],[rn,rd],[m[1],m[2]])};
 
-/* Flagship drinks. The order must match the <video> order in index.html. ru = [notes, description] */
+
 const D=[
-{n:'Cherry Espresso',m:'Cherry Espresso',t:'Dark cherry, cocoa, caramelised crema',d:'A double espresso lifted with dark-cherry syrup and crowned with a glossy cherry.',ru:['Тёмная вишня, какао, карамельная крема','Двойной эспрессо с сиропом из тёмной вишни и глянцевой вишней сверху.'],c1:'#6a0f1c',c2:'#13060a',acc:'#ff4d5e'},
-{n:'Mocha',m:'Mocha',t:'Dark chocolate, crema, steamed milk',d:'Espresso folded into dark chocolate and silky steamed milk, warm to the last sip.',ru:['Тёмный шоколад, крема, паровое молоко','Эспрессо с тёмным шоколадом и шелковистым паровым молоком, тёплый до последнего глотка.'],c1:'#5a3320',c2:'#110805',acc:'#e0a070'},
-{n:'Iced Latte',m:'Iced Latte',t:'Cold milk, espresso, clear ice',d:'Cold milk and espresso in two clean layers over ice, beaded with condensation.',ru:['Холодное молоко, эспрессо, прозрачный лёд','Холодное молоко и эспрессо двумя чистыми слоями поверх льда, с каплями конденсата.'],c1:'#355868',c2:'#0a1218',acc:'#9fd8ee'},
-{n:'Matcha Latte',m:'Classic Matcha Latte',t:'Whisked matcha, steamed milk, light foam',d:'Whisked matcha and steamed milk, bright green and quietly sweet.',ru:['Взбитая матча, паровое молоко, лёгкая пена','Взбитая матча и паровое молоко: яркий зелёный цвет и спокойная сладость.'],c1:'#35591f',c2:'#08110a',acc:'#b4e56c'}
+ {m:'Cherry Espresso',c1:'#6a0f1c',c2:'#13060a',acc:'#ff9ba5',notes:['Albalı və kakao','Вишня и какао','Cherry and cocoa']},
+ {m:'Mocha',c1:'#5a3320',c2:'#110805',acc:'#ffc393',notes:['Tünd şokolad','Тёмный шоколад','Dark chocolate']},
+ {m:'Iced Latte',c1:'#355868',c2:'#0a1218',acc:'#b9ebff',notes:['Soyuq süd və buz','Молоко и лёд','Cold milk and ice']},
+ {m:'Classic Matcha Latte',c1:'#35591f',c2:'#08110a',acc:'#c8fc86',notes:['Zərif köpük','Нежная пенка','Light foam']}
 ];
+const dish=c=>MENU.find(m=>m[1]===c.m);
 
 /* ---------- video scenes: crossfade between clips ---------- */
 const vids=$$('#vids video');
-vids.forEach(v=>{v.muted=true;if(!PLAY){v.removeAttribute('autoplay');v.pause()}});
+vids.forEach(v=>{v.muted=true;
+ v.addEventListener('error',()=>{v.style.background='center / cover url("'+v.poster+'")';v.removeAttribute('src');v.load()},{once:true});if(!PLAY){v.removeAttribute('autoplay');v.pause()}});
 function show(i){
  vids.forEach((v,k)=>{
-  if(k===i){v.classList.add('on');if(PLAY&&inView){v.currentTime=0;v.play().catch(()=>{})}}
+  if(k===i){v.classList.add('on');if(PLAY&&inView){if(v.readyState)v.currentTime=0;v.play().catch(()=>{})}}
   else{v.classList.remove('on');setTimeout(()=>{if(k!==cur)v.pause()},1100)}})}
 addEventListener('load',()=>setTimeout(()=>vids.forEach(v=>{v.preload='auto'}),600));
 new IntersectionObserver(e=>{inView=e[0].isIntersecting;const v=vids[cur];if(PLAY&&v){if(inView)v.play().catch(()=>{});else v.pause()}}).observe(stage);
 
 /* ---------- flagship UI ---------- */
 const tabs=$('#tabs');
-function drawTabs(){tabs.innerHTML=D.map((c,i)=>`<button type="button" data-i="${i}" aria-label="${t('show')} ${c.n}">${c.n}</button>`).join('')}
+function drawTabs(){tabs.innerHTML=D.map((c,i)=>`<button type="button" data-i="${i}" aria-label="${t('show')} ${info(dish(c))[0]}">${info(dish(c))[0]}</button>`).join('')}
 function theme(){const c=D[cur];stage.style.setProperty('--c1',c.c1);stage.style.setProperty('--c2',c.c2);stage.style.setProperty('--acc',c.acc)}
-function fill(){const c=D[cur],r=lang==='ru'?c.ru:[c.t,c.d];$('#dName').textContent=c.n;$('#dNotes').textContent=r[0];$('#dDesc').textContent=r[1];$$('#tabs button').forEach((b,i)=>b.setAttribute('aria-current',String(i===cur)));copy.classList.remove('swap')}
+
+function fill(){
+ const c=D[cur],m=dish(c),[name,desc]=info(m);
+ $('#dName').textContent=name;$('#dNotes').textContent=pick(...c.notes)+' · '+money(m[3]);$('#dDesc').textContent=desc;
+ $$('#tabs button').forEach((b,i)=>{b.setAttribute('aria-current',String(i===cur));if(i===cur)$('#tabs').scrollLeft=b.offsetLeft-$('#tabs').offsetLeft});
+ copy.classList.remove('swap')
+}
+
 let lastGo=0;
 function go(i){
  i=(i+D.length)%D.length;if(i===cur)return;lastGo=Date.now();
@@ -49,10 +67,10 @@ let sx=null;
 stage.addEventListener('pointerdown',e=>{sx=e.target.closest('button,a')?null:e.clientX});
 addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>50)go(cur+(dx<0?1:-1))});
 stage.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&Math.abs(e.deltaX)>40&&Date.now()-lastGo>700)go(cur+(e.deltaX>0?1:-1))},{passive:true});
-$('#dAdd').onclick=e=>{addItem(D[cur].m);const b=e.currentTarget;b.textContent=t('added');setTimeout(()=>{b.textContent=t('add')},1200)};
 
-/* ---------- menu cards ---------- */
-const CATS=[['all','All','Все'],['classic','Classic','Классика'],['signature','Signature','Авторские'],['iced','Iced','Холодные'],['matcha','Matcha & more','Матча и другое'],['bakery','Bakery','Выпечка']];
+$('#dAdd').onclick=()=>configure(D[cur].m);
+const CATS=[['all','Hamısı','Все','All'],['classic','Klassik','Классика','Classic'],['signature','Xüsusi','Авторские','Signature'],['iced','Soyuq','Холодные','Iced'],['matcha','Matça və digər','Матча и другое','Matcha & more'],['bakery','Şirniyyat','Выпечка','Bakery']];
+
 const IC={
  cup:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 18h24v8a12 12 0 0 1-24 0z"/><path d="M34 21h3a4 4 0 0 1 0 8h-4"/><path d="M8 42h28"/><path d="M18 6c-2 3 2 4 0 8M26 6c-2 3 2 4 0 8"/></svg>',
  glass:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8h20l-3 32H17z"/><path d="M15 18h18"/><rect x="19" y="22" width="7" height="7" rx="1"/><path d="M28 12l5-6"/></svg>',
@@ -61,31 +79,72 @@ const IC={
 };
 const ICON={classic:IC.cup,signature:IC.cup,iced:IC.glass,matcha:IC.bowl,bakery:IC.bake};
 let cat='all',q='';
-function drawChips(){$('#chips').innerHTML=CATS.map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${c[0]===cat}">${esc(lang==='ru'?c[2]:c[1])}</button>`).join('')}
+function drawChips(){$('#chips').innerHTML=CATS.map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${c[0]===cat}">${esc(pick(...c.slice(1)))}</button>`).join('')}
 function card(m,i){
- const n=m[1],desc=(lang==='ru'&&MRU[n])||m[2],img=m[5];
+ const n=m[1],[title,desc]=info(m),img=m[5];
  const SP=window.MENU_SPRITE,cell=SP&&SP.cells[n];
- const vis=img?`<img src="${esc(img)}" alt="${esc(n)}" loading="lazy" style="object-position:${+m[6]||50}% 50%">`:cell?`<span class="sp" role="img" aria-label="${esc(n)}" style="background-image:url(${esc(SP.file)});background-size:${SP.cols*100}% ${SP.rows*100}%;background-position:${cell[0]*100/(SP.cols-1)}% ${cell[1]*100/(SP.rows-1)}%"></span>`:ICON[m[0]]||'';
- return `<li class="card${m[4]?' feat':''}" style="--i:${i}"><div class="ph ${m[0]}">${vis}${m[4]?`<span class="tag">${t('flag')}</span>`:''}</div><div class="cb"><div class="cr"><h3>${esc(n)}</h3><span class="pr">${money(m[3])}</span></div><p>${esc(desc)}</p><button class="add" type="button" data-n="${esc(n)}" aria-label="${t('addTo')} ${esc(n)}">${t('addBtn')}</button></div></li>`}
+ const vis=img?`<img src="${esc(img)}" alt="${esc(title)}" loading="lazy" style="object-position:${+m[6]||50}% 50%">`:cell?`<span class="sp" role="img" aria-label="${esc(title)}" style="background-image:url(${esc(SP.file)});background-size:${SP.cols*100}% ${SP.rows*100}%;background-position:${cell[0]*100/(SP.cols-1)}% ${cell[1]*100/(SP.rows-1)}%"></span>`:ICON[m[0]]||'';
+ return `<li class="card${m[4]?' feat':''}" style="--i:${i}"><div class="ph ${m[0]}">${vis}${m[4]?`<span class="tag">${t('flag')}</span>`:''}</div><div class="cb"><div class="cr"><h3>${esc(title)}</h3><span class="pr">${money(m[3])}</span></div><p>${esc(desc)}</p><button class="add" type="button" data-n="${esc(n)}" aria-label="${t('addTo')} ${esc(title)}">${t('addBtn')}</button></div></li>`}
+const fold=s=>s.toLowerCase().replace(/\u0307/g,'').replace(/ı/g,'i').replace(/ё/g,'е');
 function render(){
- const list=MENU.filter(m=>(cat==='all'||m[0]===cat)&&(m[1]+' '+m[2]+' '+(MRU[m[1]]||'')).toLowerCase().includes(q));
+ const list=MENU.filter(m=>(cat==='all'||m[0]===cat)&&fold([m[1],m[2],...local[MENU.indexOf(m)]].join(' ')).includes(q));
  $('#items').innerHTML=list.map(card).join('')||`<li class="none">${t('none')}</li>`;
  $('#found').textContent=list.length+' '+t('shown')}
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;$$('#chips button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});
-$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
-$('#items').addEventListener('click',e=>{const b=e.target.closest('.add');if(b)addItem(b.dataset.n)});
+$('#q').addEventListener('input',e=>{q=fold(e.target.value.trim());render()});
+$('#items').addEventListener('click',e=>{const b=e.target.closest('.add');if(b)configure(b.dataset.n)});
 
-/* ---------- basket (demo only) ---------- */
-const cart=new Map(),cartEl=$('#cart'),scrim=$('#scrim');
-function addItem(n){const m=MENU.find(x=>x[1]===n);if(!m)return;const c=cart.get(n)||{p:m[3],q:0};c.q++;cart.set(n,c);drawCart();const b=$('#cartOpen');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}
+const cart=new Map(),cartEl=$('#cart'),scrim=$('#scrim'),modal=$('#custModal');
+const groups=[
+ ['optSize',['Ölçü','Размер','Size'],[0,'S','S','S'],[100,'M','M','M'],[200,'L','L','L']],
+ ['optMilk',['Süd','Молоко','Milk'],[0,'Adi','Обычное','Regular'],[120,'Yulaf','Овсяное','Oat'],[150,'Badam','Миндальное','Almond'],[100,'Laktozasız','Без лактозы','Lactose-free']],
+ ['optExtra',['Əlavə','Добавка','Extra'],[0,'Əlavəsiz','Без добавок','None'],[150,'Əlavə espresso','Ещё эспрессо','Extra espresso'],[100,'Vanil siropu','Ванильный сироп','Vanilla syrup'],[100,'Karamel','Карамель','Caramel']]
+];
+let selected,opts;
+function price(){return Math.round(selected[3]*100)+opts.reduce((a,x,i)=>a+groups[i][2+x][0],0)}
+function updatePrice(){$('#custConfirm').textContent=t('add')+' · '+money(price()/100)}
+function configure(name){
+ selected=MENU.find(m=>m[1]===name);opts=[0,0,0];
+ if(selected[0]==='bakery')return addItem();
+ $('#custTitle').textContent=info(selected)[0];
+ $('#choice').innerHTML=groups.map(([id,title,...choices],g)=>`<div class="cust-grp"><label id="lab${g}">${pick(...title)}</label>
+ <div class="cust-opts" id="${id}" role="group" aria-labelledby="lab${g}">${choices.map(([amount,...label],i)=>`<button data-g="${g}" data-i="${i}" aria-pressed="${!i}" class="${i?'':'act'}">${pick(...label)}${amount?' +'+money(amount/100):''}</button>`).join('')}</div></div>`).join('');
+ updatePrice();modal.showModal();document.body.classList.add('lock')
+}
+$('#choice').onclick=e=>{
+ const btn=e.target.closest('button');if(!btn)return;
+ opts[+btn.dataset.g]=+btn.dataset.i;
+ for(const el of btn.parentElement.children){el.classList.toggle('act',el===btn);el.setAttribute('aria-pressed',String(el===btn))}
+ updatePrice()
+};
+$('#custClose').onclick=()=>modal.close();
+modal.onclick=e=>{if(e.target===modal)modal.close()};
+modal.onclose=()=>document.body.classList.remove('lock');
+$('#custConfirm').onclick=()=>{modal.close();addItem()};
+function addItem(){
+ const key=[MENU.indexOf(selected),...opts].join('-');
+ const c=cart.get(key)||{item:selected,opts,p:price(),q:0};c.q++;cart.set(key,c);drawCart();
+ const b=$('#cartOpen');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')
+}
 function drawCart(){
- let n=0,s=0;
- $('#cartList').innerHTML=[...cart].map(([name,c])=>{n+=c.q;s+=c.p*c.q;const e=esc(name);return`<li><span>${e}</span><span class="q"><button type="button" data-a="-1" data-n="${e}" aria-label="${t('less')} ${e}">&minus;</button><span>${c.q}</span><button type="button" data-a="1" data-n="${e}" aria-label="${t('more')} ${e}">+</button></span><span>${money(c.p*c.q)}</span></li>`}).join('')||`<li class="empty">${t('empty')}</li>`;
- $('#sub').textContent=money(s);$('#cartCount').textContent=n}
+ let n=0,s=0;const msg=[t('order')];
+ $('#cartList').innerHTML=[...cart].map(([key,c])=>{
+   const options=c.item[0]==='bakery'?[]:c.opts.map((x,i)=>x||!i?pick(...groups[i][x+2].slice(1)):'').filter(Boolean);
+   const name=info(c.item)[0]+(options.length?' ('+options.join(', ')+')':'');
+   n+=c.q;s+=c.p*c.q;const line=money(c.p*c.q/100);
+   msg.push(c.q+' × '+name+' · '+line);
+   return `<li><span>${esc(name)}</span><span class="q"><button data-a="-1" data-n="${key}" aria-label="${t('less')} ${esc(name)}">−</button><span>${c.q}</span><button data-a="1" data-n="${key}" aria-label="${t('more')} ${esc(name)}">+</button></span><span>${line}</span></li>`
+ }).join('')||`<li class="empty">${t('empty')}</li>`;
+ $('#sub').textContent=money(s/100);$('#cartCount').textContent=n;
+ msg.push(t('total')+' '+money(s/100));
+ const wa=$('#waOrderBtn');wa.setAttribute('aria-disabled',String(!n));$('#clear').disabled=!n;
+ if(n)wa.href='https://wa.me/?text='+encodeURIComponent(msg.join('\n'));else wa.removeAttribute('href')
+}
+
 $('#cartList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=cart.get(b.dataset.n);if(!c)return;c.q+=+b.dataset.a;if(c.q<1)cart.delete(b.dataset.n);drawCart()});
 $('#clear').onclick=()=>{cart.clear();drawCart()};
 function setCart(o){
- cartEl.classList.toggle('open',o);cartEl.inert=!o;scrim.hidden=!o;document.body.classList.toggle('lock',o);
+ if(isOpen())setNav(false);cartEl.classList.toggle('open',o);cartEl.inert=!o;scrim.hidden=!o;document.body.classList.toggle('lock',o);
  ['main','header','footer'].forEach(s=>{$(s).inert=o});
  (o?$('#cartClose'):$('#cartOpen')).focus()}
 $('#cartOpen').onclick=()=>setCart(true);$('#cartClose').onclick=scrim.onclick=()=>setCart(false);
@@ -100,24 +159,27 @@ burger.onclick=()=>setNav(!isOpen());
 nav.addEventListener('click',e=>{if(e.target.closest('a'))setNav(false)});
 matchMedia('(min-width:821px)').addEventListener('change',e=>{if(e.matches&&isOpen())setNav(false)});
 document.addEventListener('keydown',e=>{
- const typing=/INPUT|TEXTAREA/.test(e.target.tagName);
+ if(modal.open)return;
+ const typing=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
  if(e.key==='Escape'){if(cartEl.classList.contains('open'))setCart(false);else if(isOpen()){setNav(false);burger.focus()}}
  else if(e.key==='Tab'&&isOpen()){const f=[...nav.querySelectorAll('a'),$('#lang'),$('#cartOpen'),burger],a=f.indexOf(document.activeElement);if(e.shiftKey&&a<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f.length-1){e.preventDefault();f[0].focus()}}
  else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&inView&&!typing&&!cartEl.classList.contains('open'))go(cur+(e.key==='ArrowRight'?1:-1))});
 
-/* ---------- language (RU / EN) ---------- */
-function applyStatic(){
- document.documentElement.lang=lang;document.title=t('title');
- $$('[data-ru]').forEach(e=>{if(e.dataset.en===undefined)e.dataset.en=e.textContent;e.textContent=lang==='ru'?e.dataset.ru:e.dataset.en});
- $$('[data-ru-aria]').forEach(e=>{if(e.dataset.enAria===undefined)e.dataset.enAria=e.getAttribute('aria-label');e.setAttribute('aria-label',lang==='ru'?e.dataset.ruAria:e.dataset.enAria)});
- $$('[data-ru-ph]').forEach(e=>{if(e.dataset.enPh===undefined)e.dataset.enPh=e.getAttribute('placeholder');e.setAttribute('placeholder',lang==='ru'?e.dataset.ruPh:e.dataset.enPh)})}
-function applyAll(){
- applyStatic();drawTabs();fill();drawChips();render();drawCart();
- $('#dAdd').textContent=t('add');burger.setAttribute('aria-label',isOpen()?t('close'):t('open'));
- const lb=$('#lang');lb.textContent=lang==='en'?'RU':lang==='ru'?'AZ':'EN';lb.setAttribute('aria-label',t('sw'))}
-$('#lang').onclick=()=>{lang=lang==='en'?'ru':lang==='ru'?'az':'en';try{localStorage.setItem('eb-lang',lang)}catch(e){}applyAll()};
-theme();applyAll();
 
+function applyAll(){
+ document.documentElement.lang=lang;document.title='Ember & Bloom | '+t('title');
+ for(const [suffix,attr] of [['',''],['-aria','aria-label'],['-ph','placeholder']]){
+  $$('[data-ru'+suffix+']').forEach(el=>{
+   if(!el.hasAttribute('data-en'+suffix))el.setAttribute('data-en'+suffix,attr?el.getAttribute(attr):el.textContent);
+   const value=el.getAttribute('data-'+lang+suffix);
+   if(attr)el.setAttribute(attr,value);else el.textContent=value
+  })
+ }
+ $('#lang').value=lang;drawTabs();fill();drawChips();render();drawCart();
+ $('#dAdd').textContent=t('add');burger.setAttribute('aria-label',isOpen()?t('close'):t('open'))
+}
+$('#lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem(langKey,lang)}catch{}applyAll()};
+theme();applyAll();
 /* ---------- reveal + parallax ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
 $$('.rv').forEach(e=>io.observe(e));
@@ -127,63 +189,4 @@ function onScroll(){
  if(!RM)$$('[data-par]').forEach(e=>{const b=e.parentElement.getBoundingClientRect();e.style.transform=`translateY(${(b.top-innerHeight/2)*e.dataset.par}px)`})}
 addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(onScroll)}},{passive:true});
 onScroll();
-})();
-
-
-(()=>{
-  const modal=document.getElementById('custModal');
-  if(!modal) return;
-  let selName='', basePrice=0;
-  const getSel=(id)=>{const b=document.querySelector('#'+id+' button.act');return b?{v:b.dataset.v,p:+b.dataset.p}:{v:'',p:0}};
-  const updBtn=()=>{
-    const tot=basePrice+getSel('optSize').p+getSel('optMilk').p+getSel('optExtra').p;
-    document.getElementById('custConfirm').textContent='???????? ?? '+tot.toFixed(2)+' ?';
-  };
-  ['optSize','optMilk','optExtra'].forEach(id=>{
-    document.getElementById(id).addEventListener('click',e=>{
-      const b=e.target.closest('button'); if(!b) return;
-      document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('act'));
-      b.classList.add('act'); updBtn();
-    });
-  });
-  document.getElementById('items').addEventListener('click',e=>{
-    const b=e.target.closest('.add'); if(!b) return;
-    e.stopImmediatePropagation();
-    selName=b.dataset.n;
-    const item=(window.MENU||[]).find(x=>x[1]===selName);
-    basePrice=item?item[3]:5.0;
-    document.getElementById('custTitle').textContent=selName;
-    updBtn();
-    modal.hidden=false;
-  },true);
-  document.getElementById('custClose').onclick=()=>{modal.hidden=true};
-  modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});
-  document.getElementById('custConfirm').onclick=()=>{
-    const s=getSel('optSize'), m=getSel('optMilk'), ex=getSel('optExtra');
-    const extras=[s.v,m.v,ex.v].filter(Boolean).join(', ');
-    const fullName=extras?`${selName} (${extras})`:selName;
-    const finalPrice=basePrice+s.p+m.p+ex.p;
-    if(!(window.MENU||[]).find(x=>x[1]===fullName)){
-      window.MENU.push(['custom',fullName,'Custom drink',finalPrice]);
-    }
-    const fakeBtn=document.createElement('button');
-    fakeBtn.className='add'; fakeBtn.dataset.n=fullName;
-    document.getElementById('items').appendChild(fakeBtn);
-    fakeBtn.click();
-    fakeBtn.remove();
-    modal.hidden=true;
-  };
-  const cartEl=document.getElementById('cart');
-  if(cartEl && !document.getElementById('waOrderBtn')){
-    const waBtn=document.createElement('button');
-    waBtn.id='waOrderBtn'; waBtn.type='button'; waBtn.className='wa-btn';
-    waBtn.textContent='???????? ????? ? WhatsApp (????)';
-    waBtn.onclick=()=>{
-      const rows=[...document.querySelectorAll('#cartList li')].map(li=>li.innerText.replace(/
-+/g,' ')).join('%0A');
-      const total=document.getElementById('sub')?.textContent||'';
-      window.open('https://wa.me');
-    };
-    cartEl.appendChild(waBtn);
-  }
 })();

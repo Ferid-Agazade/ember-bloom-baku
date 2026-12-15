@@ -133,3 +133,21 @@ footer{padding:2rem var(--pad);font-size:.85rem;opacity:.7;text-align:center}
 .cust-opts button.act{background:#1b1612;color:var(--cream)}
 .wa-btn{display:block;width:100%;text-align:center;background:#1f7a4c;color:#fff;border:0;border-radius:99px;padding:.85rem 1.2rem;font-weight:500;cursor:pointer;text-decoration:none}
 .wa-btn:hover{opacity:.92}
+
+#lang{color:inherit;font:inherit;font-size:.9rem;background:#141414b8;padding:.45rem .55rem}
+#lang option{background:#191613;color:#fff}
+.nav{background:linear-gradient(#0009,transparent)}
+.navopen .nav{backdrop-filter:none}
+.navopen #nav{height:100dvh}
+#custModal{margin:auto;border:0;border-radius:14px;background:var(--cream);max-width:calc(100% - 1.5rem);max-height:92dvh}
+#custModal::backdrop{background:#100b08bb}.cust-box{max-width:100%;padding:1.25rem}
+#choice{display:grid;gap:1rem}#custConfirm{background:#301912;color:white}
+.wa-btn[aria-disabled=true],button:disabled{opacity:.5;cursor:default}
+.cart{overflow:auto}.cart .fine{margin:0}#cartList{min-height:6rem}
+#cartList li{grid-template-columns:1fr auto}#cartList li>span:last-child{grid-column:1/-1}
+.cb{display:flex;flex-direction:column;gap:.55rem;align-items:start}.cb p{flex:1}.cb h3{overflow-wrap:anywhere}
+.ph{aspect-ratio:5/3}.items{grid-auto-flow:row}.feat{grid-column:auto}.feat .ph{aspect-ratio:5/3}
+.copy{text-shadow:0 1px 14px #0008}.copy .btn{text-shadow:none}
+@media(max-width:899px){.stage::after{background:linear-gradient(transparent 12%,#080404b3 56%,#080404ee)}.copy{padding-top:max(13rem,35svh);padding-bottom:6.5rem}.vids video{object-position:var(--fx) 35%}.copy h2{overflow-wrap:anywhere}}
+@media(max-width:560px){.logo{font-size:1.03rem}.cartbtn{font-size:.8rem;padding:.4rem .55rem}.nav{gap:.35rem;padding-inline:.75rem}.burger{flex:none;width:40px}.cta .btn{padding:.7rem .9rem;font-size:.86rem}.items{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.cb{padding:.65rem}.cb h3{font-size:1.04rem}.cb p{font-size:.86rem}.add{padding:.45rem .65rem}.tag{font-size:.64rem;left:.4rem;top:.4rem}#tabs button{padding-inline:.35rem}.rb{flex:none}}
+@media(max-width:370px){#cartOpen span{position:absolute;clip-path:inset(50%)}#cartOpen::before{content:'🛒'}.logo{max-width:7.8rem}.copy h2{font-size:2.15rem}}
