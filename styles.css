@@ -155,3 +155,6 @@ footer{padding:2rem var(--pad);font-size:.85rem;opacity:.7;text-align:center}
 .items .card .ph{aspect-ratio:4/5;background:#180f09}
 .items .feat .ph img{object-fit:cover}
 .veil{position:fixed;inset:0;z-index:100;pointer-events:none;background:linear-gradient(155deg,#24150f,#531f19);transform:translateY(-101%)}
+
+.veil{z-index:9999;background:linear-gradient(145deg,#190e0a,#582719);border-bottom:3px solid #c79563}
+.veil:after{content:'Ember & Bloom';position:absolute;inset:0;display:grid;place-items:center;font:italic 2rem Georgia;color:#ffe4c8}

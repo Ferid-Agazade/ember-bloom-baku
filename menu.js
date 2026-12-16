@@ -1,12 +1,12 @@
 window.MENU = [
-  ["classic", "Espresso", "Single shot, syrupy and bright", 3, 0, "assets/menu_items/item_01.jpg"],
+  ["classic", "Espresso", "A single shot with a rich crema", 3, 0, "assets/menu_items/item_01.jpg"],
   ["classic", "Double Espresso", "Two shots, deeper and denser", 4, 0, "assets/menu_items/item_02.jpg"],
-  ["classic", "Americano", "Espresso lengthened with hot water", 3.8, 0, "assets/menu_items/item_03.jpg"],
+  ["classic", "Americano", "Espresso with hot water", 3.8, 0, "assets/menu_items/item_03.jpg"],
   ["classic", "Cappuccino", "Espresso, steamed milk and dense foam", 4.5, 0, "assets/menu_items/item_04.jpg"],
   ["classic", "Latte", "Espresso with silky steamed milk", 4.8, 0, "assets/menu_items/item_05.jpg"],
   ["classic", "Flat White", "Ristretto and velvety microfoam", 4.8, 0, "assets/menu_items/item_06.jpg"],
-  ["classic", "Cortado", "Espresso cut with warm milk", 4.2, 0, "assets/menu_items/item_07.jpg"],
-  ["classic", "Macchiato", "Espresso marked with milk foam", 3.6, 0, "assets/menu_items/item_08.jpg"],
+  ["classic", "Cortado", "Espresso with a splash of warm milk", 4.2, 0, "assets/menu_items/item_07.jpg"],
+  ["classic", "Macchiato", "Espresso with a spoonful of milk foam", 3.6, 0, "assets/menu_items/item_08.jpg"],
   ["classic", "Mocha", "Espresso, dark chocolate and steamed milk", 5.2, 1, "mocha.jpg", 64],
   ["classic", "Coffee Glacé", "Chilled espresso with vanilla ice cream", 5.5, 0, "assets/menu_items/item_09.jpg"],
   ["signature", "Cherry Espresso", "Double espresso, dark-cherry syrup, a fresh cherry", 6.5, 1, "cherry-espresso.jpg", 70],
@@ -44,7 +44,7 @@ window.MENU = [
   ["bakery", "Fruit Danish", "Flaky pastry with seasonal fruit", 4.5, 0, "assets/menu_items/item_39.jpg"]
 ];
 window.LOCAL_MENU = [
-  ["Эспрессо", "Одна порция с плотной пенкой", "Espresso", "Bir porsiya, qalın köpüklə"],
+  ["Эспрессо", "Одна порция с плотной пенкой", "Espresso", "Qalın köpüklü bir porsiya espresso"],
   ["Двойной эспрессо", "Две порции эспрессо", "İkiqat espresso", "İki porsiya espresso"],
   ["Американо", "Эспрессо с горячей водой", "Amerikano", "Espresso və isti su"],
   ["Капучино", "Эспрессо и молоко с густой пенкой", "Kapuçino", "Espresso, süd və qalın köpük"],
