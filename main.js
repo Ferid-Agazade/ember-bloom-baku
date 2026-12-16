@@ -8,6 +8,16 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const stage=$('#home'),copy=$('#copy'),MENU=window.MENU||[],local=window.LOCAL_MENU;
 let sp=0,cur=0,inView=true,lang='en';
 
+// Keep the page interactive and respect reduced motion preferences.
+const veil=document.body.appendChild(document.createElement('div'));
+veil.className='veil';
+veil.setAttribute('aria-hidden','true');
+function curtain(){
+ if(RM)return;
+ veil.getAnimations().forEach(a=>a.cancel());
+ veil.animate([{transform:'translateY(-101%)'},{transform:'translateY(0)',offset:.45},{transform:'translateY(101%)'}],{duration:540,easing:'ease-in-out'});
+}
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',curtain));
 const languages=['az','ru','en'];
 const langKey='ember-bloom.lang.v3';
 lang=new URLSearchParams(location.search).get('lang');
@@ -27,7 +37,7 @@ const info=m=>{const [rn,rd,an,ad]=local[MENU.indexOf(m)];return pick([an,ad],[r
 
 
 const D=[
- {m:'Cherry Espresso',c1:'#6a0f1c',c2:'#13060a',acc:'#ff9ba5',notes:['Albalı və kakao','Вишня и какао','Cherry and cocoa']},
+ {m:'Cherry Espresso',c1:'#6a0f1c',c2:'#13060a',acc:'#ff9ba5',notes:['Albalı və espresso','Вишня и эспрессо','Cherry and espresso']},
  {m:'Mocha',c1:'#5a3320',c2:'#110805',acc:'#ffc393',notes:['Tünd şokolad','Тёмный шоколад','Dark chocolate']},
  {m:'Iced Latte',c1:'#355868',c2:'#0a1218',acc:'#b9ebff',notes:['Soyuq süd və buz','Молоко и лёд','Cold milk and ice']},
  {m:'Classic Matcha Latte',c1:'#35591f',c2:'#08110a',acc:'#c8fc86',notes:['Zərif köpük','Нежная пенка','Light foam']}
@@ -59,7 +69,7 @@ function fill(){
 
 let lastGo=0;
 function go(i){
- i=(i+D.length)%D.length;if(i===cur)return;lastGo=Date.now();
+ i=(i+D.length)%D.length;if(i===cur)return;lastGo=Date.now();curtain();
  cur=i;copy.classList.add('swap');setTimeout(fill,RM?0:280);theme();show(cur)}
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
 $('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
@@ -69,28 +79,20 @@ addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=nul
 stage.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&Math.abs(e.deltaX)>40&&Date.now()-lastGo>700)go(cur+(e.deltaX>0?1:-1))},{passive:true});
 
 $('#dAdd').onclick=()=>configure(D[cur].m);
-const CATS=[['all','Hamısı','Все','All'],['classic','Klassik','Классика','Classic'],['signature','Xüsusi','Авторские','Signature'],['iced','Soyuq','Холодные','Iced'],['matcha','Matça və digər','Матча и другое','Matcha & more'],['bakery','Şirniyyat','Выпечка','Bakery']];
+const CATS=[['all','Hamısı','Все','All'],['classic','Klassik','Классика','Classic'],['signature','Xüsusi','Авторские','Signature'],['iced','Soyuq','Холодные','Iced'],['matcha','Matça və başqa içkilər','Матча и другое','Matcha & more'],['bakery','Şirniyyat','Выпечка','Bakery']];
 
-const IC={
- cup:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 18h24v8a12 12 0 0 1-24 0z"/><path d="M34 21h3a4 4 0 0 1 0 8h-4"/><path d="M8 42h28"/><path d="M18 6c-2 3 2 4 0 8M26 6c-2 3 2 4 0 8"/></svg>',
- glass:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8h20l-3 32H17z"/><path d="M15 18h18"/><rect x="19" y="22" width="7" height="7" rx="1"/><path d="M28 12l5-6"/></svg>',
- bowl:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 22h32a16 16 0 0 1-32 0z"/><path d="M14 42h20"/><path d="M20 10c0 3 4 3 4 7M28 10c0 3 4 3 4 7"/></svg>',
- bake:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 32c0-12 8-20 18-20s18 8 18 20l-6-2-6 4-6-3-6 3-6-4z"/><path d="M16 17l4 12M24 13v16M32 17l-4 12"/></svg>'
-};
-const ICON={classic:IC.cup,signature:IC.cup,iced:IC.glass,matcha:IC.bowl,bakery:IC.bake};
 let cat='all',q='';
 function drawChips(){$('#chips').innerHTML=CATS.map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${c[0]===cat}">${esc(pick(...c.slice(1)))}</button>`).join('')}
 function card(m,i){
  const n=m[1],[title,desc]=info(m),img=m[5];
- const SP=window.MENU_SPRITE,cell=SP&&SP.cells[n];
- const vis=img?`<img src="${esc(img)}" alt="${esc(title)}" loading="lazy" style="object-position:${+m[6]||50}% 50%">`:cell?`<span class="sp" role="img" aria-label="${esc(title)}" style="background-image:url(${esc(SP.file)});background-size:${SP.cols*100}% ${SP.rows*100}%;background-position:${cell[0]*100/(SP.cols-1)}% ${cell[1]*100/(SP.rows-1)}%"></span>`:ICON[m[0]]||'';
+ const vis=`<img src="${esc(img)}" alt="${esc(title)}" loading="lazy" style="object-position:${m[6]||50}% center">`;
  return `<li class="card${m[4]?' feat':''}" style="--i:${i}"><div class="ph ${m[0]}">${vis}${m[4]?`<span class="tag">${t('flag')}</span>`:''}</div><div class="cb"><div class="cr"><h3>${esc(title)}</h3><span class="pr">${money(m[3])}</span></div><p>${esc(desc)}</p><button class="add" type="button" data-n="${esc(n)}" aria-label="${t('addTo')} ${esc(title)}">${t('addBtn')}</button></div></li>`}
 const fold=s=>s.toLowerCase().replace(/\u0307/g,'').replace(/ı/g,'i').replace(/ё/g,'е');
 function render(){
  const list=MENU.filter(m=>(cat==='all'||m[0]===cat)&&fold([m[1],m[2],...local[MENU.indexOf(m)]].join(' ')).includes(q));
  $('#items').innerHTML=list.map(card).join('')||`<li class="none">${t('none')}</li>`;
- $('#found').textContent=list.length+' '+t('shown')}
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;$$('#chips button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});
+ $('#found').textContent=pick('Nəticə sayı','Найдено','Results')+' · '+list.length}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;curtain();cat=b.dataset.c;$$('#chips button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});
 $('#q').addEventListener('input',e=>{q=fold(e.target.value.trim());render()});
 $('#items').addEventListener('click',e=>{const b=e.target.closest('.add');if(b)configure(b.dataset.n)});
 
@@ -178,7 +180,8 @@ function applyAll(){
  $('#lang').value=lang;drawTabs();fill();drawChips();render();drawCart();
  $('#dAdd').textContent=t('add');burger.setAttribute('aria-label',isOpen()?t('close'):t('open'))
 }
-$('#lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem(langKey,lang)}catch{}applyAll()};
+$('#lang').onchange=e=>{curtain();lang=e.target.value;
+ const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);try{localStorage.setItem(langKey,lang)}catch{}applyAll()};
 theme();applyAll();
 /* ---------- reveal + parallax ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});

@@ -151,3 +151,7 @@ footer{padding:2rem var(--pad);font-size:.85rem;opacity:.7;text-align:center}
 @media(max-width:899px){.stage::after{background:linear-gradient(transparent 12%,#080404b3 56%,#080404ee)}.copy{padding-top:max(13rem,35svh);padding-bottom:6.5rem}.vids video{object-position:var(--fx) 35%}.copy h2{overflow-wrap:anywhere}}
 @media(max-width:560px){.logo{font-size:1.03rem}.cartbtn{font-size:.8rem;padding:.4rem .55rem}.nav{gap:.35rem;padding-inline:.75rem}.burger{flex:none;width:40px}.cta .btn{padding:.7rem .9rem;font-size:.86rem}.items{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.cb{padding:.65rem}.cb h3{font-size:1.04rem}.cb p{font-size:.86rem}.add{padding:.45rem .65rem}.tag{font-size:.64rem;left:.4rem;top:.4rem}#tabs button{padding-inline:.35rem}.rb{flex:none}}
 @media(max-width:370px){#cartOpen span{position:absolute;clip-path:inset(50%)}#cartOpen::before{content:'🛒'}.logo{max-width:7.8rem}.copy h2{font-size:2.15rem}}
+
+.items .card .ph{aspect-ratio:4/5;background:#180f09}
+.items .feat .ph img{object-fit:cover}
+.veil{position:fixed;inset:0;z-index:100;pointer-events:none;background:linear-gradient(155deg,#24150f,#531f19);transform:translateY(-101%)}
