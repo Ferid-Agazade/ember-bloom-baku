@@ -91,10 +91,15 @@ const CATS=[['all','Hamısı','Все','All'],['classic','Klassik','Класси
 
 let cat='all',q='';
 function drawChips(){$('#chips').innerHTML=CATS.map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${c[0]===cat}">${esc(pick(...c.slice(1)))}</button>`).join('')}
+function kcalLabel(m){
+ const n=(window.MENU_KCAL||[])[MENU.indexOf(m)];
+ if(!n) return '';
+ return pick(n+' kkal', n+' ккал', n+' kcal');
+}
 function card(m,i){
  const n=m[1],[title,desc]=info(m),img=m[5];
  const vis=`<img src="${esc(img)}" alt="${esc(title)}" loading="lazy" style="object-position:${m[6]||50}% center">`;
- return `<li class="card${m[4]?' feat':''}" style="--i:${i}"><div class="ph ${m[0]}">${vis}${m[4]?`<span class="tag">${t('flag')}</span>`:''}</div><div class="cb"><div class="cr"><h3>${esc(title)}</h3><span class="pr">${money(m[3])}</span></div><p>${esc(desc)}</p><button class="add" type="button" data-n="${esc(n)}" aria-label="${t('addTo')} ${esc(title)}">${t('addBtn')}</button></div></li>`}
+ return `<li class="card${m[4]?' feat':''}" style="--i:${i}"><div class="ph ${m[0]}">${vis}${m[4]?`<span class="tag">${t('flag')}</span>`:''}</div><div class="cb"><h3>${esc(title)}</h3><p>${esc(desc)}</p><div class="cr"><span class="pr">${money(m[3])}</span><span class="kcal">${esc(kcalLabel(m))}</span></div><button class="add" type="button" data-n="${esc(n)}" aria-label="${t('addTo')} ${esc(title)}">${t('addBtn')}</button></div></li>`}
 const fold=s=>s.toLowerCase().replace(/\u0307/g,'').replace(/ı/g,'i').replace(/ё/g,'е');
 function render(){
  const list=MENU.filter(m=>(cat==='all'||m[0]===cat)&&fold([m[1],m[2],...local[MENU.indexOf(m)]].join(' ')).includes(q));
@@ -176,6 +181,27 @@ document.addEventListener('keydown',e=>{
  else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&inView&&!typing&&!cartEl.classList.contains('open'))go(cur+(e.key==='ArrowRight'?1:-1))});
 
 
+
+const seasons={w:['#1e0b10','#2b1017','#e5b582'],sp:['#18241d','#223329','#e0a96d'],su:['#261812','#36231a','#f2b872'],au:['#24120c','#341b12','#e69a5c']};
+for(const button of $$('.season-btn')){
+ button.onclick=()=>{
+  const colors=seasons[button.dataset.season];
+  ['--ink','--char','--caramel'].forEach((key,i)=>document.documentElement.style.setProperty(key,colors[i]));
+  for(const item of $$('.season-btn')){
+   item.classList.toggle('on',item===button);
+   item.setAttribute('aria-pressed',String(item===button));
+  }
+ };
+}
+const draft=text=>'https://wa.me/?text='+encodeURIComponent(text);
+function updateRecipe(){
+ const choices=$$('#builder select');
+ const total=money(choices.reduce((sum,field)=>sum+Number(field.value),0));
+ $('#b-sum').textContent=total;
+ $('#b-wa').href=draft(t('order')+' '+choices.map(field=>field.selectedOptions[0].text).join(', ')+' = '+total);
+}
+$('#builder').addEventListener('change',updateRecipe);
+
 function applyAll(){
  document.documentElement.lang=lang;document.title='Ember & Bloom | '+t('title');
  for(const [suffix,attr] of [['',''],['-aria','aria-label'],['-ph','placeholder']]){
@@ -185,7 +211,10 @@ function applyAll(){
    if(attr)el.setAttribute(attr,value);else el.textContent=value
   })
  }
+ $('#dailyOrder').href=draft($('.studio h3').textContent+' · 300 ml · 6.50 ₼');
+ updateRecipe();
  $('#lang').value=lang;drawTabs();fill();drawChips();render();drawCart();
+
  $('#dAdd').textContent=t('add');burger.setAttribute('aria-label',isOpen()?t('close'):t('open'))
 }
 $('#lang').onchange=e=>reveal(()=>{lang=e.target.value;

@@ -7,9 +7,9 @@ window.MENU = [
   ["classic", "Flat White", "Ristretto and velvety microfoam", 4.8, 0, "assets/menu_items/item_06.jpg"],
   ["classic", "Cortado", "Espresso with a splash of warm milk", 4.2, 0, "assets/menu_items/item_07.jpg"],
   ["classic", "Macchiato", "Espresso with a spoonful of milk foam", 3.6, 0, "assets/menu_items/item_08.jpg"],
-  ["classic", "Mocha", "Espresso, dark chocolate and steamed milk", 5.2, 1, "mocha.jpg", 64],
+  ["classic", "Mocha", "Espresso, dark chocolate and steamed milk", 5.2, 1, "assets/menu_items/mocha.jpg"],
   ["classic", "Coffee Glacé", "Chilled espresso with vanilla ice cream", 5.5, 0, "assets/menu_items/item_09.jpg"],
-  ["signature", "Cherry Espresso", "Double espresso, dark-cherry syrup, a fresh cherry", 6.5, 1, "cherry-espresso.jpg", 70],
+  ["signature", "Cherry Espresso", "Double espresso, dark-cherry syrup, a fresh cherry", 6.5, 1, "assets/menu_items/cherry-espresso.jpg"],
   ["signature", "Salted Caramel", "Espresso, caramel and a subtle salted finish", 5.8, 0, "assets/menu_items/item_10.jpg"],
   ["signature", "Vanilla Coffee", "Espresso, vanilla and soft milk foam", 5.8, 0, "assets/menu_items/item_11.jpg"],
   ["signature", "Citrus Espresso", "Espresso, orange and tonic", 5.6, 0, "assets/menu_items/item_12.jpg"],
@@ -19,14 +19,14 @@ window.MENU = [
   ["signature", "Iced Coffee with Milk", "Iced coffee topped with cold milk", 5.9, 0, "assets/menu_items/item_16.jpg"],
   ["signature", "Caramel Vanilla Latte", "Coffee, caramel and vanilla", 5.8, 0, "assets/menu_items/item_17.jpg"],
   ["iced", "Iced Americano", "Espresso over cold water and ice", 4, 0, "assets/menu_items/item_18.jpg"],
-  ["iced", "Iced Latte", "Espresso and cold milk over ice", 5, 1, "iced-latte.jpg", 63],
+  ["iced", "Iced Latte", "Espresso and cold milk over ice", 5, 1, "assets/menu_items/iced-latte.jpg"],
   ["iced", "Iced Vanilla Latte", "Iced latte with house vanilla", 5.4, 0, "assets/menu_items/item_19.jpg"],
   ["iced", "Iced Caramel Latte", "Iced latte with caramel", 5.4, 0, "assets/menu_items/item_20.jpg"],
   ["iced", "Cold Brew", "Slow-steeped, smooth and low in acidity", 4.8, 0, "assets/menu_items/item_21.jpg"],
   ["iced", "Espresso Tonic", "Espresso over tonic and ice", 5.4, 0, "assets/menu_items/item_22.jpg"],
   ["iced", "Iced Mocha", "Espresso, chocolate and cold milk", 5.6, 0, "assets/menu_items/item_23.jpg"],
   ["iced", "Iced Pistachio Latte", "Iced latte with pistachio cream", 6, 0, "assets/menu_items/item_24.jpg"],
-  ["matcha", "Classic Matcha Latte", "Whisked matcha and steamed milk", 5.4, 1, "matcha.jpg", 65],
+  ["matcha", "Classic Matcha Latte", "Whisked matcha and steamed milk", 5.4, 1, "assets/menu_items/matcha.jpg"],
   ["matcha", "Iced Matcha", "Matcha with cold milk over ice", 5.2, 0, "assets/menu_items/item_25.jpg"],
   ["matcha", "Strawberry Matcha", "Matcha over strawberry milk", 6, 0, "assets/menu_items/item_26.jpg"],
   ["matcha", "Vanilla Matcha", "Matcha latte with vanilla", 5.6, 0, "assets/menu_items/item_27.jpg"],
@@ -42,6 +42,13 @@ window.MENU = [
   ["bakery", "Cheesecake", "Creamy slice on a biscuit base", 5.2, 0, "assets/menu_items/item_37.jpg"],
   ["bakery", "Cookies", "Baked fresh, soft in the middle", 3.2, 0, "assets/menu_items/item_38.jpg"],
   ["bakery", "Fruit Danish", "Flaky pastry with seasonal fruit", 4.5, 0, "assets/menu_items/item_39.jpg"]
+];
+window.MENU_KCAL = [
+  5, 10, 8, 120, 150, 130, 70, 25, 250, 280,
+  180, 220, 190, 90, 320, 290, 180, 140, 230,
+  8, 140, 180, 190, 5, 70, 230, 240,
+  160, 140, 210, 190, 280, 260, 180, 190,
+  280, 340, 360, 420, 360, 340, 240, 290
 ];
 window.LOCAL_MENU = [
   ["Эспрессо", "Одна порция с плотной пенкой", "Espresso", "Qalın köpüklü bir porsiya espresso"],

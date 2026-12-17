@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -16,6 +16,12 @@
 <script defer src="main.js"></script>
 </head>
 <body>
+<div class="season-bar" role="group" aria-label="Theme" data-ru-aria="Тема" data-az-aria="Mövzu">
+  <button class="season-btn on" aria-pressed="true" data-season="w" data-ru="Зима" data-az="Qış">Winter</button>
+  <button class="season-btn" aria-pressed="false" data-season="sp" data-ru="Весна" data-az="Yaz">Spring</button>
+  <button class="season-btn" aria-pressed="false" data-season="su" data-ru="Лето" data-az="Yay">Summer</button>
+  <button class="season-btn" aria-pressed="false" data-season="au" data-ru="Осень" data-az="Payız">Autumn</button>
+</div>
 <a class="skip" href="#menu" data-ru="Перейти к меню" data-az="Menyuya keç">Skip to the menu</a>
 <header class="nav" id="top">
  <a class="logo" href="#home">Ember <i>&amp;</i> Bloom</a>
@@ -47,6 +53,38 @@
  </div>
 </section>
 <div class="ribbon" aria-hidden="true"><div><span data-ru="Вишня Какао Лёд Матча Крема Пена " data-az="Albalı Kakao Buz Matça Krem Köpük ">Cherry&emsp;Cocoa&emsp;Ice&emsp;Matcha&emsp;Crema&emsp;Foam&emsp;</span><span data-ru="Вишня Какао Лёд Матча Крема Пена " data-az="Albalı Kakao Buz Matça Krem Köpük ">Cherry&emsp;Cocoa&emsp;Ice&emsp;Matcha&emsp;Crema&emsp;Foam&emsp;</span></div></div>
+<section class="studio wrap" id="eb-author-box">
+  <article>
+    <div class="headline"><span class="kicker" data-ru="Напиток дня" data-az="Günün içkisi">Drink of the day</span><b>6.50 ₼</b></div>
+    <h3 data-ru="Бакинский инжирный раф" data-az="Bakı əncirli rafı">Baku fig raf</h3>
+    <p data-ru="В дождливый вечер в Ичеришехере бариста добавил к двойному эспрессо сливки и сироп из абшеронского инжира. У рафа осталось лёгкое медовое послевкусие." data-az="İçərişəhərdə yağışlı bir axşam barista ikiqat espressoya qaymaq və Abşeron ənciri şərbəti əlavə etdi. Bu rafın dadında yüngül bal çaları qalır.">One rainy evening in Icherisheher, a barista stirred cream and Absheron fig syrup into a double espresso. The raf has a delicate honey finish.</p>
+    <p class="bits" data-ru="Двойной эспрессо, сливки 10%, инжирный сироп и кардамон · 300 мл" data-az="İkiqat espresso, qaymaq, əncir şərbəti və hil · 300 ml">Double espresso, cream, fig syrup and cardamom · 300 ml</p>
+    <a class="go" id="dailyOrder" target="_blank" rel="noopener noreferrer" data-ru="Заказать в WhatsApp" data-az="WhatsApp ilə sifariş et">Order via WhatsApp</a>
+  </article>
+  <article id="builder">
+    <span class="kicker" data-ru="Авторский рецепт" data-az="Xüsusi resept">Custom recipe</span>
+    <h3 data-ru="Создай свой напиток" data-az="İçkini özün hazırla">Create your drink</h3>
+      <select id="b1" aria-label="Base" data-ru-aria="Основа" data-az-aria="Əsas">
+        <option value="4.0" data-ru="Эспрессо (4.00 ₼)" data-az="Espresso (4.00 ₼)">Espresso (4.00 ₼)</option>
+        <option value="5.0" data-ru="Доппио (5.00 ₼)" data-az="İkiqat espresso (5.00 ₼)">Double espresso (5.00 ₼)</option>
+        <option value="6.0" data-ru="Матча (6.00 ₼)" data-az="Matça (6.00 ₼)">Matcha (6.00 ₼)</option>
+      </select>
+      <select id="b2" aria-label="Milk" data-ru-aria="Молоко" data-az-aria="Süd">
+        <option value="0" data-ru="Молоко (+0 ₼)" data-az="Süd (+0 ₼)">Milk (+0 ₼)</option>
+        <option value="1.0" data-ru="Без лактозы (+1.00 ₼)" data-az="Laktozasız (+1.00 ₼)">Lactose-free (+1.00 ₼)</option>
+        <option value="1.5" data-ru="Овсяное (+1.50 ₼)" data-az="Yulaf südü (+1.50 ₼)">Oat milk (+1.50 ₼)</option>
+        <option value="1.5" data-ru="Кокосовое (+1.50 ₼)" data-az="Kokos südü (+1.50 ₼)">Coconut milk (+1.50 ₼)</option>
+      </select>
+      <select id="b3" aria-label="Syrup" data-ru-aria="Сироп" data-az-aria="Şərbət">
+        <option value="0" data-ru="Без сиропа (+0 ₼)" data-az="Şərbətsiz (+0 ₼)">No syrup (+0 ₼)</option>
+        <option value="0.8" data-ru="Солёная карамель (+0.80 ₼)" data-az="Duzlu karamel (+0.80 ₼)">Salted caramel (+0.80 ₼)</option>
+        <option value="0.8" data-ru="Фисташка (+0.80 ₼)" data-az="Püstə (+0.80 ₼)">Pistachio (+0.80 ₼)</option>
+        <option value="0.8" data-ru="Инжир (+0.80 ₼)" data-az="Əncir (+0.80 ₼)">Fig (+0.80 ₼)</option>
+      </select>
+    <div class="sum"><span data-ru="Итого" data-az="Cəmi">Total</span> <b id="b-sum" aria-live="polite"></b></div>
+    <a class="go" id="b-wa" target="_blank" rel="noopener noreferrer" data-ru="Заказать в WhatsApp" data-az="WhatsApp ilə sifariş et">Order via WhatsApp</a>
+  </article>
+</section>
 <section id="menu" class="menu"><div class="wrap">
  <h2 class="rv" data-ru="Наше меню" data-az="Menyumuz">Our menu</h2>
  <p class="sub rv" data-ru="Цены указаны для примера." data-az="Qiymətlər nümunə üçündür.">Sample prices.</p>
@@ -74,4 +112,5 @@
 <dialog id="custModal" aria-labelledby="custTitle"><div class="cust-box">
 <div class="ch"><h3 id="custTitle"></h3><button id="custClose" aria-label="Close" data-ru-aria="Закрыть" data-az-aria="Bağla">×</button></div>
 <div id="choice"></div><button id="custConfirm" class="btn"></button></div></dialog>
-</body></html>
+</body>
+</html>
