@@ -70,7 +70,7 @@ function theme(){const c=D[cur];stage.style.setProperty('--c1',c.c1);stage.style
 
 function fill(){
  const c=D[cur],m=dish(c),[name,desc]=info(m);
- $('#dName').textContent=name;$('#dNotes').textContent=pick(...c.notes)+' · '+money(m[3]);$('#dDesc').textContent=desc;
+ displayTitle($('#dName'),name);$('#dNotes').textContent=pick(...c.notes)+' · '+money(m[3]);$('#dDesc').textContent=desc;
  $$('#tabs button').forEach((b,i)=>{b.setAttribute('aria-current',String(i===cur));if(i===cur)$('#tabs').scrollLeft=b.offsetLeft-$('#tabs').offsetLeft});
  copy.classList.remove('swap')
 }
@@ -182,11 +182,9 @@ document.addEventListener('keydown',e=>{
 
 
 
-const seasons={w:['#1e0b10','#2b1017','#e5b582'],sp:['#18241d','#223329','#e0a96d'],su:['#261812','#36231a','#f2b872'],au:['#24120c','#341b12','#e69a5c']};
 for(const button of $$('.season-btn')){
  button.onclick=()=>{
-  const colors=seasons[button.dataset.season];
-  ['--ink','--char','--caramel'].forEach((key,i)=>document.documentElement.style.setProperty(key,colors[i]));
+  document.documentElement.dataset.season=button.dataset.season;
   for(const item of $$('.season-btn')){
    item.classList.toggle('on',item===button);
    item.setAttribute('aria-pressed',String(item===button));
@@ -202,8 +200,21 @@ function updateRecipe(){
 }
 $('#builder').addEventListener('change',updateRecipe);
 
+const brand=(new URLSearchParams(location.search).get('brand')||'').replaceAll('_',' ').trim();
+if(brand){
+ $('.logo').textContent=brand;
+ $('#visit dt').textContent=brand;
+ $('footer').firstChild.textContent=brand+' · ';
+}
+
+function displayTitle(el,title){
+ const split=title.lastIndexOf(' '), accent=document.createElement('em');
+ accent.textContent=title.slice(split+1);
+ el.replaceChildren(title.slice(0,split+1),accent);
+}
+
 function applyAll(){
- document.documentElement.lang=lang;document.title='Ember & Bloom | '+t('title');
+ document.documentElement.lang=lang;document.title=(brand||'Ember & Bloom')+' | '+t('title');
  for(const [suffix,attr] of [['',''],['-aria','aria-label'],['-ph','placeholder']]){
   $$('[data-ru'+suffix+']').forEach(el=>{
    if(!el.hasAttribute('data-en'+suffix))el.setAttribute('data-en'+suffix,attr?el.getAttribute(attr):el.textContent);
@@ -211,6 +222,7 @@ function applyAll(){
    if(attr)el.setAttribute(attr,value);else el.textContent=value
   })
  }
+ for(const el of $$('#menu h2, #story h2'))displayTitle(el,el.textContent);
  $('#dailyOrder').href=draft($('.studio h3').textContent+' · 300 ml · 6.50 ₼');
  updateRecipe();
  $('#lang').value=lang;drawTabs();fill();drawChips();render();drawCart();

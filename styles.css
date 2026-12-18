@@ -215,3 +215,39 @@ body,main{background:var(--ink);color:var(--cream)}
 @media(max-width:699px){.items{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:370px){.season-bar{gap:5px}.season-btn{padding-inline:9px}.studio select{padding-inline:5px;font-size:.86rem}.cb{padding:.55rem}.kcal{font-size:.7rem;padding-inline:.32rem}.pr{font-size:.9rem}.add{font-size:.82rem}}
 @media(max-width:339px){.items{grid-template-columns:1fr}}
+
+/* Seasonal type and surfaces */
+:root {
+  --serif:"Cormorant Garamond", Georgia, serif;
+  --sans:Manrope, "Segoe UI", sans-serif;
+  --headline:#F5E6C8;
+  --caramel:#E2C275;
+  --detail:#DFE6EE;
+}
+:root[data-season="sp"] {
+  --ink:#18241d; --char:#223329;
+  --headline:#F7D6D0; --caramel:#D8E2DC; --detail:#EFB6B4;
+}
+:root[data-season="su"] {
+  --ink:#261812; --char:#36231a;
+  --headline:#FFE5B4; --caramel:#F4A261; --detail:#FFCF81;
+}
+:root[data-season="au"] {
+  --ink:#24120c; --char:#341b12;
+  --headline:#F2CC8F; --caramel:#E07A5F; --detail:#FFBC93;
+}
+.logo, .copy h2, .wrap h2, .studio h3, .cb h3 {color:var(--headline);font-weight:600}
+.logo {overflow-wrap:anywhere}
+.copy h1 {color:var(--detail);opacity:1;letter-spacing:.035em}
+.copy h2 {line-height:1;letter-spacing:-.025em;text-wrap:balance}
+.copy h2 em, .wrap h2 em {color:var(--caramel);font-weight:600}
+.copy .notes {color:var(--detail);font:600 1rem/1.5 var(--sans);letter-spacing:.025em}
+#menu h2, #story h2 {font-size:clamp(3rem,7vw,5.5rem);line-height:1.08;letter-spacing:-.018em}
+.cb h3 {font-size:clamp(1.28rem,2vw,1.6rem);line-height:1.1}
+.pr, .studio .sum b {font-family:var(--sans);font-variant-numeric:tabular-nums;color:var(--detail)}
+.tag, .studio .kicker, .season-btn.on {background:var(--caramel);border-color:var(--caramel);color:var(--ink);font-weight:700;letter-spacing:.035em}
+.kcal {color:var(--detail);background:color-mix(in srgb,var(--detail) 7%,transparent);border-color:color-mix(in srgb,var(--detail) 35%,transparent)}
+#tabs button[aria-current=true] {color:var(--headline);border-color:var(--caramel)}
+@media (min-width:900px) {
+  .stage::after {background:linear-gradient(90deg,#080404d9,#080404a6 min(32rem,42vw),transparent 73%)}
+}
