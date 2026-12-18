@@ -220,19 +220,24 @@ body,main{background:var(--ink);color:var(--cream)}
 :root {
   --serif:"Cormorant Garamond", Georgia, serif;
   --sans:Manrope, "Segoe UI", sans-serif;
+  --book:Lora, Georgia, serif;
+  --fruit:#F6A6AD; --paper:#EDCBB5;
   --headline:#F5E6C8;
   --caramel:#E2C275;
   --detail:#DFE6EE;
 }
 :root[data-season="sp"] {
+  --fruit:#FFABA7; --paper:#D0DDBE;
   --ink:#18241d; --char:#223329;
   --headline:#F7D6D0; --caramel:#D8E2DC; --detail:#EFB6B4;
 }
 :root[data-season="su"] {
+  --fruit:#FFB469; --paper:#F6CF99;
   --ink:#261812; --char:#36231a;
   --headline:#FFE5B4; --caramel:#F4A261; --detail:#FFCF81;
 }
 :root[data-season="au"] {
+  --fruit:#F79370; --paper:#EDBF99;
   --ink:#24120c; --char:#341b12;
   --headline:#F2CC8F; --caramel:#E07A5F; --detail:#FFBC93;
 }
@@ -241,9 +246,44 @@ body,main{background:var(--ink);color:var(--cream)}
 .copy h1 {color:var(--detail);opacity:1;letter-spacing:.035em}
 .copy h2 {line-height:1;letter-spacing:-.025em;text-wrap:balance}
 .copy h2 em, .wrap h2 em {color:var(--caramel);font-weight:600}
-.copy .notes {color:var(--detail);font:600 1rem/1.5 var(--sans);letter-spacing:.025em}
+#dName {
+  font:600 clamp(2.25rem,8vw,5rem)/1.04 var(--book);
+  letter-spacing:-.04em;
+  color:var(--acc);
+  color:color-mix(in srgb,var(--acc) 78%,var(--headline));
+}
+#dName em {
+  display:block;
+  font:italic 600 1.21em/.98 var(--serif);
+  letter-spacing:-.018em;
+}
+.copy h1 {color:var(--caramel)}
+.copy .notes {color:var(--acc);font:italic 400 1rem/1.5 var(--book)}
+#dDesc {color:var(--paper);font-weight:500}
+@media(max-width:560px){
+  #dName {font-size:clamp(2.1rem,12vw,3.6rem)}
+}
+.studio article:first-child h3 {
+  font:600 clamp(2.1rem,3.35vw,2.85rem)/1.05 Caveat,var(--serif);
+  color:var(--fruit);
+  text-wrap:balance;
+}
+.studio p, .story .lead {font:400 1.03rem/1.65 var(--book);color:var(--paper)}
+.studio .bits {
+  font:600 .91rem/1.6 var(--sans);
+  color:var(--caramel);
+  border-left:2px solid var(--fruit);
+  border-radius:0 10px 10px 0;
+}
+#builder h3 {font-style:italic;font-size:2rem;color:var(--caramel)}
+#builder label, .studio .sum, .sub, .visit dd {color:var(--paper)}
+.studio select {color:var(--detail);background:var(--ink)}
+.story .lead {font-size:clamp(1.1rem,2vw,1.4rem);max-width:46rem}
+.cb p {color:var(--paper)}
+.visit h2, .story h2, .menu h2 {color:var(--fruit)}
+
 #menu h2, #story h2 {font-size:clamp(3rem,7vw,5.5rem);line-height:1.08;letter-spacing:-.018em}
-.cb h3 {font-size:clamp(1.28rem,2vw,1.6rem);line-height:1.1}
+.cb h3 {font:600 clamp(1.04rem,1.65vw,1.3rem)/1.23 var(--book);color:var(--fruit)}
 .pr, .studio .sum b {font-family:var(--sans);font-variant-numeric:tabular-nums;color:var(--detail)}
 .tag, .studio .kicker, .season-btn.on {background:var(--caramel);border-color:var(--caramel);color:var(--ink);font-weight:700;letter-spacing:.035em}
 .kcal {color:var(--detail);background:color-mix(in srgb,var(--detail) 7%,transparent);border-color:color-mix(in srgb,var(--detail) 35%,transparent)}
