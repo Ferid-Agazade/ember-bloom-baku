@@ -283,7 +283,7 @@ body,main{background:var(--ink);color:var(--cream)}
 .visit h2, .story h2, .menu h2 {color:var(--fruit)}
 
 #menu h2, #story h2 {font-size:clamp(3rem,7vw,5.5rem);line-height:1.08;letter-spacing:-.018em}
-.cb h3 {font:600 clamp(1.04rem,1.65vw,1.3rem)/1.23 var(--book);color:var(--fruit)}
+.cb h3 {font:600 clamp(1.04rem,1.65vw,1.3rem)/1.23 var(--book);color:#BCCDD3}
 .pr, .studio .sum b {font-family:var(--sans);font-variant-numeric:tabular-nums;color:var(--detail)}
 .tag, .studio .kicker, .season-btn.on {background:var(--caramel);border-color:var(--caramel);color:var(--ink);font-weight:700;letter-spacing:.035em}
 .kcal {color:var(--detail);background:color-mix(in srgb,var(--detail) 7%,transparent);border-color:color-mix(in srgb,var(--detail) 35%,transparent)}
