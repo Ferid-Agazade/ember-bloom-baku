@@ -3,7 +3,42 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SAVE=!!(navigator.connection&&navigator.connection.saveData),PLAY=!RM&&!SAVE;
-const money=n=>n.toFixed(2)+' ₼';
+const currencySelect=$('#currency');
+const currencyKey='ember-bloom.currency', rateKey='ember-bloom.rates';
+const symbols={AZN:'₼',USD:'$',RUB:'₽'};
+let currency='AZN';
+let rates={AZN:1,USD:0.59078824,RUB:49.33288086,date:'2026-12-18'};
+const validRates=r=>r && r.AZN===1 && Number.isFinite(r.USD) && r.USD>0 &&
+ Number.isFinite(r.RUB) && r.RUB>0 && r.date>=rates.date;
+try{
+ const saved=localStorage.getItem(currencyKey);
+ if(Object.hasOwn(symbols,saved))currency=saved;
+ const cached=JSON.parse(localStorage.getItem(rateKey));
+ if(validRates(cached))rates=cached;
+}catch{}
+const convert=azn=>Math.round(azn*rates[currency]*100);
+const formatPrice=cents=>{
+ const amount=(cents/100).toFixed(2);
+ return currency==='USD'?'$'+amount:amount+' '+symbols[currency];
+};
+const money=azn=>formatPrice(convert(azn));
+
+async function refreshRates(){
+ if(rates.date>=new Date().toISOString().slice(0,10))return;
+ try{
+  const response=await fetch('https://latest.currency-api.pages.dev/v1/currencies/azn.json',{referrerPolicy:'no-referrer'});
+  if(!response.ok)return;
+  const {date,azn}=await response.json();
+  const next={AZN:1,USD:azn.usd,RUB:azn.rub,date};
+  if(!validRates(next))return;
+  // Keep a started order at the same rate until the next visit.
+  if(!cart.size && !modal.open){
+   rates=next;
+   if(currency!=='AZN')applyAll();
+  }
+  localStorage.setItem(rateKey,JSON.stringify(next));
+ }catch{ /* Use the last available rates offline. */ }
+}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stage=$('#home'),copy=$('#copy'),MENU=window.MENU||[],local=window.LOCAL_MENU;
 let sp=0,cur=0,inView=true,lang='en';
@@ -146,12 +181,12 @@ function drawCart(){
  $('#cartList').innerHTML=[...cart].map(([key,c])=>{
    const options=c.item[0]==='bakery'?[]:c.opts.map((x,i)=>x||!i?pick(...groups[i][x+2].slice(1)):'').filter(Boolean);
    const name=info(c.item)[0]+(options.length?' ('+options.join(', ')+')':'');
-   n+=c.q;s+=c.p*c.q;const line=money(c.p*c.q/100);
+   const cents=convert(c.p/100)*c.q; n+=c.q;s+=cents;const line=formatPrice(cents);
    msg.push(c.q+' × '+name+' · '+line);
    return `<li><span>${esc(name)}</span><span class="q"><button data-a="-1" data-n="${key}" aria-label="${t('less')} ${esc(name)}">−</button><span>${c.q}</span><button data-a="1" data-n="${key}" aria-label="${t('more')} ${esc(name)}">+</button></span><span>${line}</span></li>`
  }).join('')||`<li class="empty">${t('empty')}</li>`;
- $('#sub').textContent=money(s/100);$('#cartCount').textContent=n;
- msg.push(t('total')+' '+money(s/100));
+ $('#sub').textContent=formatPrice(s);$('#cartCount').textContent=n;
+ msg.push(t('total')+' '+formatPrice(s));
  const wa=$('#waOrderBtn');wa.setAttribute('aria-disabled',String(!n));$('#clear').disabled=!n;
  if(n)wa.href='https://wa.me/?text='+encodeURIComponent(msg.join('\n'));else wa.removeAttribute('href')
 }
@@ -177,7 +212,7 @@ document.addEventListener('keydown',e=>{
  if(modal.open)return;
  const typing=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
  if(e.key==='Escape'){if(cartEl.classList.contains('open'))setCart(false);else if(isOpen()){setNav(false);burger.focus()}}
- else if(e.key==='Tab'&&isOpen()){const f=[...nav.querySelectorAll('a'),$('#lang'),$('#cartOpen'),burger],a=f.indexOf(document.activeElement);if(e.shiftKey&&a<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f.length-1){e.preventDefault();f[0].focus()}}
+ else if(e.key==='Tab'&&isOpen()){const f=[...nav.querySelectorAll('a'),$('#lang'),currencySelect,$('#cartOpen'),burger],a=f.indexOf(document.activeElement);if(e.shiftKey&&a<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f.length-1){e.preventDefault();f[0].focus()}}
  else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&inView&&!typing&&!cartEl.classList.contains('open'))go(cur+(e.key==='ArrowRight'?1:-1))});
 
 
@@ -195,7 +230,7 @@ const orderText=text=>brand ? brand + " · " + text : text;
 const draft=text=>'https://wa.me/?text='+encodeURIComponent(orderText(text));
 function updateRecipe(){
  const choices=$$('#builder select');
- const total=money(choices.reduce((sum,field)=>sum+Number(field.value),0));
+ const total=formatPrice(choices.reduce((sum,field)=>sum+convert(Number(field.value)),0));
  $('#b-sum').textContent=total;
  $('#b-wa').href=draft(t('order')+' '+choices.map(field=>field.selectedOptions[0].text).join(', ')+' = '+total);
 }
@@ -228,7 +263,14 @@ function applyAll(){
   $('h1').style.overflowWrap=$('.logo').style.overflowWrap='anywhere';
  }
  for(const el of $$('#menu h2, #story h2'))displayTitle(el,el.textContent);
- $('#dailyOrder').href=draft($('.studio h3').textContent+' · 300 ml · 6.50 ₼');
+ currencySelect.value=currency;
+ $$('#builder select').forEach((field,i)=>{
+  for(const option of field.options){
+   option.textContent+=' ('+(i?'+':'')+money(Number(option.value))+')';
+  }
+ });
+ $('.studio .headline b').textContent=money(6.5);
+ $('#dailyOrder').href=draft($('.studio h3').textContent+' · 300 ml · '+money(6.5));
  updateRecipe();
  $('#lang').value=lang;drawTabs();fill();drawChips();render();drawCart();
 
@@ -236,7 +278,13 @@ function applyAll(){
 }
 $('#lang').onchange=e=>reveal(()=>{lang=e.target.value;
  const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);try{localStorage.setItem(langKey,lang)}catch{}applyAll()});
+currencySelect.onchange=()=>{
+ currency=currencySelect.value;
+ try{localStorage.setItem(currencyKey,currency)}catch{}
+ applyAll();
+};
 theme();applyAll();
+refreshRates();
 /* ---------- reveal + parallax ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
 $$('.rv').forEach(e=>io.observe(e));

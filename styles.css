@@ -134,8 +134,8 @@ footer{padding:2rem var(--pad);font-size:.85rem;opacity:.7;text-align:center}
 .wa-btn{display:block;width:100%;text-align:center;background:#1f7a4c;color:#fff;border:0;border-radius:99px;padding:.85rem 1.2rem;font-weight:500;cursor:pointer;text-decoration:none}
 .wa-btn:hover{opacity:.92}
 
-#lang{color:inherit;font:inherit;font-size:.9rem;background:#141414b8;padding:.45rem .55rem}
-#lang option{background:#191613;color:#fff}
+#currency,#lang{color:inherit;font:inherit;font-size:.9rem;background:#141414b8;padding:.45rem .55rem}
+#currency option,#lang option{background:#191613;color:#fff}
 .nav{background:linear-gradient(#0009,transparent)}
 .navopen .nav{backdrop-filter:none}
 .navopen #nav{height:100dvh}
@@ -290,4 +290,15 @@ body,main{background:var(--ink);color:var(--cream)}
 #tabs button[aria-current=true] {color:var(--headline);border-color:var(--caramel)}
 @media (min-width:900px) {
   .stage::after {background:linear-gradient(90deg,#080404d9,#080404a6 min(32rem,42vw),transparent 73%)}
+}
+
+#currency {color:var(--caramel);font-weight:700}
+#currency, #lang {flex-shrink:0}
+@media(max-width:1100px){.nav,#nav{gap:.65rem}}
+@media(max-width:560px){
+ .nav{gap:.32rem;padding-inline:.6rem}
+ #currency,#lang{padding-inline:.32rem;font-size:.85rem}
+ .nav .logo{min-width:0}
+ #cartOpen span{position:absolute;clip-path:inset(50%)}
+ #cartOpen::before{content:'🛒'}
 }

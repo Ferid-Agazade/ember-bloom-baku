@@ -14,9 +14,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&amp;family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&amp;family=Lora:ital,wght@0,400;0,600;1,400&amp;family=Manrope:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="styles.css?v=sage1">
+<link rel="stylesheet" href="styles.css?v=fx1">
 <script defer src="menu.js"></script>
-<script defer src="main.js?v=ink2"></script>
+<script defer src="main.js?v=fx1"></script>
 </head>
 <body>
 <div class="season-bar" role="group" aria-label="Theme" data-ru-aria="Тема" data-az-aria="Mövzu">
@@ -30,7 +30,10 @@
  <a class="logo" href="#home">Ember <i>&amp;</i> Bloom</a>
  <nav id="nav" aria-label="Main" data-ru-aria="Основное" data-az-aria="Əsas"><a href="#home" data-ru="Главная" data-az="Ana səhifə">Home</a><a href="#menu" data-ru="Меню" data-az="Menyu">Menu</a><a href="#story" data-ru="Вкусы" data-az="Dadlar">Flavours</a><a href="#visit" data-ru="Контакты" data-az="Əlaqə">Contact</a></nav>
  <select class="cartbtn" id="lang" aria-label="Dil / Язык / Language"><option value="az">AZ</option><option value="ru">RU</option><option value="en">EN</option></select>
- <button class="cartbtn" id="cartOpen" type="button" aria-label="Open basket" data-ru-aria="Открыть корзину" data-az-aria="Səbəti aç"><span data-ru="Корзина" data-az="Səbət">Basket</span> <b id="cartCount">0</b></button>
+ <select class="cartbtn" id="currency" aria-label="Currency" data-ru-aria="Валюта" data-az-aria="Valyuta">
+ <option value="AZN">₼</option><option value="USD">$</option><option value="RUB">₽</option>
+</select>
+<button class="cartbtn" id="cartOpen" type="button" aria-label="Open basket" data-ru-aria="Открыть корзину" data-az-aria="Səbəti aç"><span data-ru="Корзина" data-az="Səbət">Basket</span> <b id="cartCount">0</b></button>
  <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><span></span><span></span></button>
 </header>
 <main>
@@ -68,21 +71,21 @@
     <span class="kicker" data-ru="Авторский рецепт" data-az="Xüsusi resept">Custom recipe</span>
     <h3 data-ru="Создай свой напиток" data-az="İçkini özün hazırla">Create your drink</h3>
       <select id="b1" aria-label="Base" data-ru-aria="Основа" data-az-aria="Əsas">
-        <option value="4.0" data-ru="Эспрессо (4.00 ₼)" data-az="Espresso (4.00 ₼)">Espresso (4.00 ₼)</option>
-        <option value="5.0" data-ru="Доппио (5.00 ₼)" data-az="İkiqat espresso (5.00 ₼)">Double espresso (5.00 ₼)</option>
-        <option value="6.0" data-ru="Матча (6.00 ₼)" data-az="Matça (6.00 ₼)">Matcha (6.00 ₼)</option>
+        <option value="4.0" data-ru="Эспрессо" data-az="Espresso">Espresso</option>
+        <option value="5.0" data-ru="Доппио" data-az="İkiqat espresso">Double espresso</option>
+        <option value="6.0" data-ru="Матча" data-az="Matça">Matcha</option>
       </select>
       <select id="b2" aria-label="Milk" data-ru-aria="Молоко" data-az-aria="Süd">
-        <option value="0" data-ru="Молоко (+0 ₼)" data-az="Süd (+0 ₼)">Milk (+0 ₼)</option>
-        <option value="1.0" data-ru="Без лактозы (+1.00 ₼)" data-az="Laktozasız (+1.00 ₼)">Lactose-free (+1.00 ₼)</option>
-        <option value="1.5" data-ru="Овсяное (+1.50 ₼)" data-az="Yulaf südü (+1.50 ₼)">Oat milk (+1.50 ₼)</option>
-        <option value="1.5" data-ru="Кокосовое (+1.50 ₼)" data-az="Kokos südü (+1.50 ₼)">Coconut milk (+1.50 ₼)</option>
+        <option value="0" data-ru="Молоко" data-az="Süd">Milk</option>
+        <option value="1.0" data-ru="Без лактозы" data-az="Laktozasız">Lactose-free</option>
+        <option value="1.5" data-ru="Овсяное" data-az="Yulaf südü">Oat milk</option>
+        <option value="1.5" data-ru="Кокосовое" data-az="Kokos südü">Coconut milk</option>
       </select>
       <select id="b3" aria-label="Syrup" data-ru-aria="Сироп" data-az-aria="Şərbət">
-        <option value="0" data-ru="Без сиропа (+0 ₼)" data-az="Şərbətsiz (+0 ₼)">No syrup (+0 ₼)</option>
-        <option value="0.8" data-ru="Солёная карамель (+0.80 ₼)" data-az="Duzlu karamel (+0.80 ₼)">Salted caramel (+0.80 ₼)</option>
-        <option value="0.8" data-ru="Фисташка (+0.80 ₼)" data-az="Püstə (+0.80 ₼)">Pistachio (+0.80 ₼)</option>
-        <option value="0.8" data-ru="Инжир (+0.80 ₼)" data-az="Əncir (+0.80 ₼)">Fig (+0.80 ₼)</option>
+        <option value="0" data-ru="Без сиропа" data-az="Şərbətsiz">No syrup</option>
+        <option value="0.8" data-ru="Солёная карамель" data-az="Duzlu karamel">Salted caramel</option>
+        <option value="0.8" data-ru="Фисташка" data-az="Püstə">Pistachio</option>
+        <option value="0.8" data-ru="Инжир" data-az="Əncir">Fig</option>
       </select>
     <div class="sum"><span data-ru="Итого" data-az="Cəmi">Total</span> <b id="b-sum" aria-live="polite"></b></div>
     <a class="go" id="b-wa" target="_blank" rel="noopener noreferrer" data-ru="Заказать в WhatsApp" data-az="WhatsApp ilə sifariş et">Order via WhatsApp</a>
