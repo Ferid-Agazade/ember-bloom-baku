@@ -110,14 +110,28 @@ small:empty{display:none}
 <footer><div><strong>N°7 Barber · Баку</strong><span>© 2026 </span></div>
 <small>Демонстрационный сайт. Цены приведены для примера.</small></footer>
 <script>
+const label = document.querySelector('header .brand');
+const customBrand = (new URLSearchParams(location.search).get('brand') || '').replaceAll('_', ' ').trim();
+const siteBrand = customBrand || label.textContent;
+if (customBrand) {
+  const original = label.textContent;
+  document.title = document.title.replace(original, () => siteBrand);
+  for (const node of document.querySelectorAll('header .brand, footer strong, footer span')) {
+    if (node.textContent.includes(original)) node.textContent = node.textContent.replace(original, () => siteBrand);
+  }
+  const heading = document.querySelector('h1');
+  heading.textContent = siteBrand;
+  heading.style.overflowWrap = label.style.overflowWrap = 'anywhere';
+  document.querySelector('header').style.flexWrap = 'wrap';
+}
 const WHATSAPP_PHONE = '+994XXXXXXXXX';
 const connected = /^\+994\d{9}$/.test(WHATSAPP_PHONE);
 function openChat(text) {
-  window.open('https://wa.me/' + WHATSAPP_PHONE.slice(1) + '?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+  window.open('https://wa.me/' + (connected ? WHATSAPP_PHONE.slice(1) : '') + '?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
 }
 document.querySelectorAll('.cta').forEach(button => {
   button.onclick = () => {
-    if (connected) return openChat('Здравствуйте! Хочу записаться в N°7 Barber. Подскажите, пожалуйста, какое время свободно?');
+    if (connected || customBrand) return openChat('Здравствуйте! Хочу записаться в ' + siteBrand + '. Подскажите, пожалуйста, какое время свободно?');
     button.nextElementSibling.textContent = 'Демонстрационный режим. Здесь откроется чат с администратором.';
   };
 });

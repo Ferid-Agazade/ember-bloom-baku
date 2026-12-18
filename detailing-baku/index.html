@@ -157,10 +157,24 @@ li:before{display:none}
 <footer><div><strong>Atelier Detail · Баку</strong><span>WhatsApp: <span id="phone"></span></span><span>© 2026 Atelier Detail</span></div>
 <small>Демонстрационный сайт. Услуги и цены приведены в качестве примера.</small></footer>
 <script>
+const label = document.querySelector('header .brand');
+const customBrand = (new URLSearchParams(location.search).get('brand') || '').replaceAll('_', ' ').trim();
+const siteBrand = customBrand || label.textContent;
+if (customBrand) {
+  const original = label.textContent;
+  document.title = document.title.replace(original, () => siteBrand);
+  for (const node of document.querySelectorAll('header .brand, footer strong, footer span')) {
+    if (node.textContent.includes(original)) node.textContent = node.textContent.replace(original, () => siteBrand);
+  }
+  const heading = document.querySelector('h1');
+  heading.textContent = siteBrand;
+  heading.style.overflowWrap = label.style.overflowWrap = 'anywhere';
+  document.querySelector('header').style.flexWrap = 'wrap';
+}
 const WHATSAPP_PHONE = '+994XXXXXXXXX';
 const connected = /^\+994\d{9}$/.test(WHATSAPP_PHONE);
 function openChat(text) {
-  window.open('https://wa.me/' + WHATSAPP_PHONE.slice(1) + '?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+  window.open('https://wa.me/' + (connected ? WHATSAPP_PHONE.slice(1) : '') + '?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
 }
 const $ = id => document.getElementById(id);
 $('phone').textContent = WHATSAPP_PHONE;
@@ -184,7 +198,7 @@ function validate(field) {
 }
 function message() {
   const [name, service, time] = fields.map(field => field.value.trim());
-  return `Здравствуйте! Хочу записаться в Atelier Detail.
+  return `Здравствуйте! Хочу записаться в ${siteBrand}.
 Имя: ${name}
 Услуга: ${service}
 Удобное время: ${time}
@@ -203,7 +217,7 @@ $('form').onsubmit = event => {
   event.preventDefault();
   const errors = fields.filter(field => !validate(field));
   if(errors.length) return errors[0].focus();
-  if(connected) return openChat(message());
+  if(connected || customBrand) return openChat(message());
   update();
   $('preview').hidden = false;
   $('preview').scrollIntoView({block:'nearest'});

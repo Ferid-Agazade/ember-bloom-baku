@@ -142,7 +142,7 @@ function addItem(){
  const b=$('#cartOpen');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')
 }
 function drawCart(){
- let n=0,s=0;const msg=[t('order')];
+ let n=0,s=0;const msg=[orderText(t('order'))];
  $('#cartList').innerHTML=[...cart].map(([key,c])=>{
    const options=c.item[0]==='bakery'?[]:c.opts.map((x,i)=>x||!i?pick(...groups[i][x+2].slice(1)):'').filter(Boolean);
    const name=info(c.item)[0]+(options.length?' ('+options.join(', ')+')':'');
@@ -191,7 +191,8 @@ for(const button of $$('.season-btn')){
   }
  };
 }
-const draft=text=>'https://wa.me/?text='+encodeURIComponent(text);
+const orderText=text=>brand ? brand + " · " + text : text;
+const draft=text=>'https://wa.me/?text='+encodeURIComponent(orderText(text));
 function updateRecipe(){
  const choices=$$('#builder select');
  const total=money(choices.reduce((sum,field)=>sum+Number(field.value),0));
@@ -221,6 +222,10 @@ function applyAll(){
    const value=el.getAttribute('data-'+lang+suffix);
    if(attr)el.setAttribute(attr,value);else el.textContent=value
   })
+ }
+ if(brand){
+  $('h1').textContent=brand;
+  $('h1').style.overflowWrap=$('.logo').style.overflowWrap='anywhere';
  }
  for(const el of $$('#menu h2, #story h2'))displayTitle(el,el.textContent);
  $('#dailyOrder').href=draft($('.studio h3').textContent+' · 300 ml · 6.50 ₼');
