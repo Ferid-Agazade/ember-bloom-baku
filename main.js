@@ -16,9 +16,16 @@ try{
  const cached=JSON.parse(localStorage.getItem(rateKey));
  if(validRates(cached))rates=cached;
 }catch{}
-const convert=azn=>Math.round(azn*rates[currency]*100);
+// Round each displayed price once. Basket arithmetic stays in integer minor units.
+const convert=azn=>{
+  const value=azn*rates[currency];
+  if(currency==='USD' && value<10)return Math.round(value*10)*10;
+  if(currency==='RUB' || currency==='USD')return Math.round(value/10)*1000;
+  return Math.round(value*100);
+};
 const formatPrice=cents=>{
- const amount=(cents/100).toFixed(2);
+  const whole=currency==='RUB' || (currency==='USD' && cents>=1000 && cents%100===0);
+  const amount=(cents/100).toFixed(whole?0:2);
  return currency==='USD'?'$'+amount:amount+' '+symbols[currency];
 };
 const money=azn=>formatPrice(convert(azn));
@@ -151,8 +158,10 @@ const groups=[
  ['optExtra',['Əlavə','Добавка','Extra'],[0,'Əlavəsiz','Без добавок','None'],[150,'Əlavə espresso','Ещё эспрессо','Extra espresso'],[100,'Vanil siropu','Ванильный сироп','Vanilla syrup'],[100,'Karamel','Карамель','Caramel']]
 ];
 let selected,opts;
-function price(){return Math.round(selected[3]*100)+opts.reduce((a,x,i)=>a+groups[i][2+x][0],0)}
-function updatePrice(){$('#custConfirm').textContent=t('add')+' · '+money(price()/100)}
+function configuredPrice(item,values){
+  return values.reduce((sum,x,i)=>sum+convert(groups[i][2+x][0]/100),convert(item[3]));
+}
+function updatePrice(){$('#custConfirm').textContent=t('add')+' · '+formatPrice(configuredPrice(selected,opts))}
 function configure(name){
  selected=MENU.find(m=>m[1]===name);opts=[0,0,0];
  if(selected[0]==='bakery')return addItem();
@@ -173,7 +182,7 @@ modal.onclose=()=>document.body.classList.remove('lock');
 $('#custConfirm').onclick=()=>{modal.close();addItem()};
 function addItem(){
  const key=[MENU.indexOf(selected),...opts].join('-');
- const c=cart.get(key)||{item:selected,opts,p:price(),q:0};c.q++;cart.set(key,c);drawCart();
+ const c=cart.get(key)||{item:selected,opts,q:0};c.q++;cart.set(key,c);drawCart();
  const b=$('#cartOpen');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')
 }
 function drawCart(){
@@ -181,7 +190,7 @@ function drawCart(){
  $('#cartList').innerHTML=[...cart].map(([key,c])=>{
    const options=c.item[0]==='bakery'?[]:c.opts.map((x,i)=>x||!i?pick(...groups[i][x+2].slice(1)):'').filter(Boolean);
    const name=info(c.item)[0]+(options.length?' ('+options.join(', ')+')':'');
-   const cents=convert(c.p/100)*c.q; n+=c.q;s+=cents;const line=formatPrice(cents);
+   const cents=configuredPrice(c.item,c.opts)*c.q; n+=c.q;s+=cents;const line=formatPrice(cents);
    msg.push(c.q+' × '+name+' · '+line);
    return `<li><span>${esc(name)}</span><span class="q"><button data-a="-1" data-n="${key}" aria-label="${t('less')} ${esc(name)}">−</button><span>${c.q}</span><button data-a="1" data-n="${key}" aria-label="${t('more')} ${esc(name)}">+</button></span><span>${line}</span></li>`
  }).join('')||`<li class="empty">${t('empty')}</li>`;
