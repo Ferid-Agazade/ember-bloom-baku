@@ -3,7 +3,7 @@
 @property --acc{syntax:'<color>';inherits:true;initial-value:#ff4d5e}
 :root{--ink:#0d0d0c;--char:#151513;--cream:#f2ebdd;--ivory:#e8dfcf;--caramel:#b77a4b;--olive:#73765d;--brown:#4a3026;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--pad:clamp(1rem,4vw,3rem)}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:120px}
+html{scroll-behavior:smooth;scroll-padding-top:74px}
 body{background:var(--ink);color:var(--cream);font:400 1rem/1.6 var(--sans);overflow-x:hidden}
 body.lock{overflow:hidden}
 a{color:inherit}button,input{font:inherit;color:inherit}
@@ -175,10 +175,6 @@ body,main{background:var(--ink);color:var(--cream)}
 .visit,.ribbon{background:var(--char)}
 .ribbon{color:var(--caramel);border-color:rgba(229,181,130,.2)}
 .nav.solid{background:rgba(30,11,16,.92)}
-.nav{top:46px}
-.season-bar{position:fixed;top:0;left:0;right:0;z-index:29;height:46px;display:flex;gap:8px;justify-content:center;align-items:center;overflow-x:auto;padding:8px 12px;background:#14060a;border-bottom:1px solid rgba(229,181,130,.28)}
-.season-btn{flex:none;background:transparent;border:1px solid rgba(229,181,130,.45);color:#f8efea;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer}
-.season-btn.on{background:#e5b582;color:#1e0b10;border-color:#e5b582}
 .studio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1.5rem;padding-block:clamp(2rem,6vw,4.5rem)}
 .studio article{background:var(--char);border:1px solid rgba(229,181,130,.28);border-radius:20px;padding:clamp(1rem,3vw,1.75rem);display:flex;flex-direction:column;min-width:0}
 .studio .kicker{display:inline-block;background:var(--caramel);color:#1e0b10;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700}
@@ -199,7 +195,7 @@ body,main{background:var(--ink);color:var(--cream)}
 
 .studio .headline{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;color:var(--caramel)}
 .studio .kicker{align-self:flex-start;text-transform:uppercase;letter-spacing:.07em}
-.studio .go,.season-btn.on{background:var(--caramel)}
+.studio .go{background:var(--caramel)}
 .studio .go:hover{background:var(--cream)}
 .menu .wrap{padding-top:clamp(2rem,5vw,4rem)}
 .menu{background:linear-gradient(to top,#16080c,transparent 10rem),var(--ink)}
@@ -213,10 +209,9 @@ body,main{background:var(--ink);color:var(--cream)}
 .add{min-height:44px;margin-top:.15rem;font-size:.9rem;padding-inline:.35rem}
 @media(min-width:1040px){.items{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:699px){.items{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:370px){.season-bar{gap:5px}.season-btn{padding-inline:9px}.studio select{padding-inline:5px;font-size:.86rem}.cb{padding:.55rem}.kcal{font-size:.7rem;padding-inline:.32rem}.pr{font-size:.9rem}.add{font-size:.82rem}}
+@media(max-width:370px){.studio select{padding-inline:5px;font-size:.86rem}.cb{padding:.55rem}.kcal{font-size:.7rem;padding-inline:.32rem}.pr{font-size:.9rem}.add{font-size:.82rem}}
 @media(max-width:339px){.items{grid-template-columns:1fr}}
 
-/* Seasonal type and surfaces */
 :root {
   --serif:"Cormorant Garamond", Georgia, serif;
   --sans:Manrope, "Segoe UI", sans-serif;
@@ -225,21 +220,6 @@ body,main{background:var(--ink);color:var(--cream)}
   --headline:#F5E6C8;
   --caramel:#E2C275;
   --detail:#DFE6EE;
-}
-:root[data-season="sp"] {
-  --fruit:#FFABA7; --paper:#D0DDBE;
-  --ink:#18241d; --char:#223329;
-  --headline:#F7D6D0; --caramel:#D8E2DC; --detail:#EFB6B4;
-}
-:root[data-season="su"] {
-  --fruit:#FFB469; --paper:#F6CF99;
-  --ink:#261812; --char:#36231a;
-  --headline:#FFE5B4; --caramel:#F4A261; --detail:#FFCF81;
-}
-:root[data-season="au"] {
-  --fruit:#F79370; --paper:#EDBF99;
-  --ink:#24120c; --char:#341b12;
-  --headline:#F2CC8F; --caramel:#E07A5F; --detail:#FFBC93;
 }
 .logo, .copy h2, .wrap h2, .studio h3, .cb h3 {color:var(--headline);font-weight:600}
 .logo {overflow-wrap:anywhere}
@@ -285,7 +265,7 @@ body,main{background:var(--ink);color:var(--cream)}
 #menu h2, #story h2 {font-size:clamp(3rem,7vw,5.5rem);line-height:1.08;letter-spacing:-.018em}
 .cb h3 {font:600 clamp(1.04rem,1.65vw,1.3rem)/1.23 var(--book);color:#B6D5C2}
 .pr, .studio .sum b {font-family:var(--sans);font-variant-numeric:tabular-nums;color:var(--detail)}
-.tag, .studio .kicker, .season-btn.on {background:var(--caramel);border-color:var(--caramel);color:var(--ink);font-weight:700;letter-spacing:.035em}
+.tag, .studio .kicker {background:var(--caramel);border-color:var(--caramel);color:var(--ink);font-weight:700;letter-spacing:.035em}
 .kcal {color:var(--detail);background:color-mix(in srgb,var(--detail) 7%,transparent);border-color:color-mix(in srgb,var(--detail) 35%,transparent)}
 #tabs button[aria-current=true] {color:var(--headline);border-color:var(--caramel)}
 @media (min-width:900px) {

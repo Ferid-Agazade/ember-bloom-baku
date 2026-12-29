@@ -197,14 +197,14 @@ function drawCart(){
  $('#sub').textContent=formatPrice(s);$('#cartCount').textContent=n;
  msg.push(t('total')+' '+formatPrice(s));
  const wa=$('#waOrderBtn');wa.setAttribute('aria-disabled',String(!n));$('#clear').disabled=!n;
- if(n)wa.href='https://wa.me/?text='+encodeURIComponent(msg.join('\n'));else wa.removeAttribute('href')
+ if(n)wa.href='https://wa.me/994707191916?text='+encodeURIComponent(msg.join('\n'));else wa.removeAttribute('href')
 }
 
 $('#cartList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=cart.get(b.dataset.n);if(!c)return;c.q+=+b.dataset.a;if(c.q<1)cart.delete(b.dataset.n);drawCart()});
 $('#clear').onclick=()=>{cart.clear();drawCart()};
 function setCart(o){
  if(isOpen())setNav(false);cartEl.classList.toggle('open',o);cartEl.inert=!o;scrim.hidden=!o;document.body.classList.toggle('lock',o);
- ['main','header','footer'].forEach(s=>{$(s).inert=o});
+ ['main','header','footer'].forEach(s=>{if($(s))$(s).inert=o});
  (o?$('#cartClose'):$('#cartOpen')).focus()}
 $('#cartOpen').onclick=()=>setCart(true);$('#cartClose').onclick=scrim.onclick=()=>setCart(false);
 
@@ -226,17 +226,8 @@ document.addEventListener('keydown',e=>{
 
 
 
-for(const button of $$('.season-btn')){
- button.onclick=()=>{
-  document.documentElement.dataset.season=button.dataset.season;
-  for(const item of $$('.season-btn')){
-   item.classList.toggle('on',item===button);
-   item.setAttribute('aria-pressed',String(item===button));
-  }
- };
-}
 const orderText=text=>brand ? brand + " · " + text : text;
-const draft=text=>'https://wa.me/?text='+encodeURIComponent(orderText(text));
+const draft=text=>'https://wa.me/994707191916?text='+encodeURIComponent(orderText(text));
 function updateRecipe(){
  const choices=$$('#builder select');
  const total=formatPrice(choices.reduce((sum,field)=>sum+convert(Number(field.value)),0));
