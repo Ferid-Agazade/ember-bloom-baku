@@ -3,49 +3,7 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SAVE=!!(navigator.connection&&navigator.connection.saveData),PLAY=!RM&&!SAVE;
-const currencySelect=$('#currency');
-const currencyKey='ember-bloom.currency', rateKey='ember-bloom.rates';
-const symbols={AZN:'₼',USD:'$',RUB:'₽'};
-let currency='AZN';
-let rates={AZN:1,USD:0.59078824,RUB:49.33288086,date:'2026-12-18'};
-const validRates=r=>r && r.AZN===1 && Number.isFinite(r.USD) && r.USD>0 &&
- Number.isFinite(r.RUB) && r.RUB>0 && r.date>=rates.date;
-try{
- const saved=localStorage.getItem(currencyKey);
- if(Object.hasOwn(symbols,saved))currency=saved;
- const cached=JSON.parse(localStorage.getItem(rateKey));
- if(validRates(cached))rates=cached;
-}catch{}
-// Round each displayed price once. Basket arithmetic stays in integer minor units.
-const convert=azn=>{
-  const value=azn*rates[currency];
-  if(currency==='USD' && value<10)return Math.round(value*10)*10;
-  if(currency==='RUB' || currency==='USD')return Math.round(value/10)*1000;
-  return Math.round(value*100);
-};
-const formatPrice=cents=>{
-  const whole=currency==='RUB' || (currency==='USD' && cents>=1000 && cents%100===0);
-  const amount=(cents/100).toFixed(whole?0:2);
- return currency==='USD'?'$'+amount:amount+' '+symbols[currency];
-};
-const money=azn=>formatPrice(convert(azn));
-
-async function refreshRates(){
- if(rates.date>=new Date().toISOString().slice(0,10))return;
- try{
-  const response=await fetch('https://latest.currency-api.pages.dev/v1/currencies/azn.json',{referrerPolicy:'no-referrer'});
-  if(!response.ok)return;
-  const {date,azn}=await response.json();
-  const next={AZN:1,USD:azn.usd,RUB:azn.rub,date};
-  if(!validRates(next))return;
-  // Keep a started order at the same rate until the next visit.
-  if(!cart.size && !modal.open){
-   rates=next;
-   if(currency!=='AZN')applyAll();
-  }
-  localStorage.setItem(rateKey,JSON.stringify(next));
- }catch{ /* Use the last available rates offline. */ }
-}
+const money=n=>n.toFixed(2)+' ₼';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stage=$('#home'),copy=$('#copy'),MENU=window.MENU||[],local=window.LOCAL_MENU;
 let sp=0,cur=0,inView=true,lang='en';
@@ -54,20 +12,12 @@ let sp=0,cur=0,inView=true,lang='en';
 const veil=document.body.appendChild(document.createElement('div'));
 veil.className='veil';
 veil.setAttribute('aria-hidden','true');
-let pending;
-function reveal(change){
- clearTimeout(pending);
+function curtain(){
+ if(RM)return;
  veil.getAnimations().forEach(a=>a.cancel());
- if(RM || !veil.animate){change();return}
- veil.animate([{transform:'translateY(-101%)'},{transform:'translateY(0)',offset:.43},{transform:'translateY(0)',offset:.55},{transform:'translateY(101%)'}],{duration:560,easing:'cubic-bezier(.65,0,.35,1)'});
- pending=setTimeout(change,265);
+ veil.animate([{transform:'translateY(-101%)'},{transform:'translateY(0)',offset:.45},{transform:'translateY(101%)'}],{duration:540,easing:'ease-in-out'});
 }
-document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
- const target=document.getElementById(a.hash.slice(1));
- if(!target||e.metaKey||e.ctrlKey||e.shiftKey)return;
- e.preventDefault();
- reveal(()=>{history.pushState(null,'',a.hash);target.scrollIntoView({behavior:'instant'});target.setAttribute('tabindex','-1');target.focus({preventScroll:true})});
-}));
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',curtain));
 const languages=['az','ru','en'];
 const langKey='ember-bloom.lang.v3';
 lang=new URLSearchParams(location.search).get('lang');
@@ -112,14 +62,14 @@ function theme(){const c=D[cur];stage.style.setProperty('--c1',c.c1);stage.style
 
 function fill(){
  const c=D[cur],m=dish(c),[name,desc]=info(m);
- displayTitle($('#dName'),name);$('#dNotes').textContent=pick(...c.notes)+' · '+money(m[3]);$('#dDesc').textContent=desc;
+ $('#dName').textContent=name;$('#dNotes').textContent=pick(...c.notes)+' · '+money(m[3]);$('#dDesc').textContent=desc;
  $$('#tabs button').forEach((b,i)=>{b.setAttribute('aria-current',String(i===cur));if(i===cur)$('#tabs').scrollLeft=b.offsetLeft-$('#tabs').offsetLeft});
  copy.classList.remove('swap')
 }
 
 let lastGo=0;
 function go(i){
- i=(i+D.length)%D.length;if(i===cur)return;lastGo=Date.now();
+ i=(i+D.length)%D.length;if(i===cur)return;lastGo=Date.now();curtain();
  cur=i;copy.classList.add('swap');setTimeout(fill,RM?0:280);theme();show(cur)}
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
 $('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
@@ -133,21 +83,16 @@ const CATS=[['all','Hamısı','Все','All'],['classic','Klassik','Класси
 
 let cat='all',q='';
 function drawChips(){$('#chips').innerHTML=CATS.map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${c[0]===cat}">${esc(pick(...c.slice(1)))}</button>`).join('')}
-function kcalLabel(m){
- const n=(window.MENU_KCAL||[])[MENU.indexOf(m)];
- if(!n) return '';
- return pick(n+' kkal', n+' ккал', n+' kcal');
-}
 function card(m,i){
  const n=m[1],[title,desc]=info(m),img=m[5];
  const vis=`<img src="${esc(img)}" alt="${esc(title)}" loading="lazy" style="object-position:${m[6]||50}% center">`;
- return `<li class="card${m[4]?' feat':''}" style="--i:${i}"><div class="ph ${m[0]}">${vis}${m[4]?`<span class="tag">${t('flag')}</span>`:''}</div><div class="cb"><h3>${esc(title)}</h3><p>${esc(desc)}</p><div class="cr"><span class="pr">${money(m[3])}</span><span class="kcal">${esc(kcalLabel(m))}</span></div><button class="add" type="button" data-n="${esc(n)}" aria-label="${t('addTo')} ${esc(title)}">${t('addBtn')}</button></div></li>`}
+ return `<li class="card${m[4]?' feat':''}" style="--i:${i}"><div class="ph ${m[0]}">${vis}${m[4]?`<span class="tag">${t('flag')}</span>`:''}</div><div class="cb"><div class="cr"><h3>${esc(title)}</h3><span class="pr">${money(m[3])}</span></div><p>${esc(desc)}</p><button class="add" type="button" data-n="${esc(n)}" aria-label="${t('addTo')} ${esc(title)}">${t('addBtn')}</button></div></li>`}
 const fold=s=>s.toLowerCase().replace(/\u0307/g,'').replace(/ı/g,'i').replace(/ё/g,'е');
 function render(){
  const list=MENU.filter(m=>(cat==='all'||m[0]===cat)&&fold([m[1],m[2],...local[MENU.indexOf(m)]].join(' ')).includes(q));
  $('#items').innerHTML=list.map(card).join('')||`<li class="none">${t('none')}</li>`;
  $('#found').textContent=pick('Nəticə sayı','Найдено','Results')+' · '+list.length}
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;reveal(()=>{cat=b.dataset.c;$$('#chips button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()})});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;curtain();cat=b.dataset.c;$$('#chips button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});
 $('#q').addEventListener('input',e=>{q=fold(e.target.value.trim());render()});
 $('#items').addEventListener('click',e=>{const b=e.target.closest('.add');if(b)configure(b.dataset.n)});
 
@@ -158,10 +103,8 @@ const groups=[
  ['optExtra',['Əlavə','Добавка','Extra'],[0,'Əlavəsiz','Без добавок','None'],[150,'Əlavə espresso','Ещё эспрессо','Extra espresso'],[100,'Vanil siropu','Ванильный сироп','Vanilla syrup'],[100,'Karamel','Карамель','Caramel']]
 ];
 let selected,opts;
-function configuredPrice(item,values){
-  return values.reduce((sum,x,i)=>sum+convert(groups[i][2+x][0]/100),convert(item[3]));
-}
-function updatePrice(){$('#custConfirm').textContent=t('add')+' · '+formatPrice(configuredPrice(selected,opts))}
+function price(){return Math.round(selected[3]*100)+opts.reduce((a,x,i)=>a+groups[i][2+x][0],0)}
+function updatePrice(){$('#custConfirm').textContent=t('add')+' · '+money(price()/100)}
 function configure(name){
  selected=MENU.find(m=>m[1]===name);opts=[0,0,0];
  if(selected[0]==='bakery')return addItem();
@@ -182,20 +125,20 @@ modal.onclose=()=>document.body.classList.remove('lock');
 $('#custConfirm').onclick=()=>{modal.close();addItem()};
 function addItem(){
  const key=[MENU.indexOf(selected),...opts].join('-');
- const c=cart.get(key)||{item:selected,opts,q:0};c.q++;cart.set(key,c);drawCart();
+ const c=cart.get(key)||{item:selected,opts,p:price(),q:0};c.q++;cart.set(key,c);drawCart();
  const b=$('#cartOpen');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')
 }
 function drawCart(){
- let n=0,s=0;const msg=[orderText(t('order'))];
+ let n=0,s=0;const msg=[t('order')];
  $('#cartList').innerHTML=[...cart].map(([key,c])=>{
    const options=c.item[0]==='bakery'?[]:c.opts.map((x,i)=>x||!i?pick(...groups[i][x+2].slice(1)):'').filter(Boolean);
    const name=info(c.item)[0]+(options.length?' ('+options.join(', ')+')':'');
-   const cents=configuredPrice(c.item,c.opts)*c.q; n+=c.q;s+=cents;const line=formatPrice(cents);
+   n+=c.q;s+=c.p*c.q;const line=money(c.p*c.q/100);
    msg.push(c.q+' × '+name+' · '+line);
    return `<li><span>${esc(name)}</span><span class="q"><button data-a="-1" data-n="${key}" aria-label="${t('less')} ${esc(name)}">−</button><span>${c.q}</span><button data-a="1" data-n="${key}" aria-label="${t('more')} ${esc(name)}">+</button></span><span>${line}</span></li>`
  }).join('')||`<li class="empty">${t('empty')}</li>`;
- $('#sub').textContent=formatPrice(s);$('#cartCount').textContent=n;
- msg.push(t('total')+' '+formatPrice(s));
+ $('#sub').textContent=money(s/100);$('#cartCount').textContent=n;
+ msg.push(t('total')+' '+money(s/100));
  const wa=$('#waOrderBtn');wa.setAttribute('aria-disabled',String(!n));$('#clear').disabled=!n;
  if(n)wa.href='https://wa.me/994707191916?text='+encodeURIComponent(msg.join('\n'));else wa.removeAttribute('href')
 }
@@ -204,7 +147,7 @@ $('#cartList').addEventListener('click',e=>{const b=e.target.closest('button');i
 $('#clear').onclick=()=>{cart.clear();drawCart()};
 function setCart(o){
  if(isOpen())setNav(false);cartEl.classList.toggle('open',o);cartEl.inert=!o;scrim.hidden=!o;document.body.classList.toggle('lock',o);
- ['main','header','footer'].forEach(s=>{if($(s))$(s).inert=o});
+ ['main','header','footer'].forEach(s=>{$(s).inert=o});
  (o?$('#cartClose'):$('#cartOpen')).focus()}
 $('#cartOpen').onclick=()=>setCart(true);$('#cartClose').onclick=scrim.onclick=()=>setCart(false);
 
@@ -221,36 +164,12 @@ document.addEventListener('keydown',e=>{
  if(modal.open)return;
  const typing=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
  if(e.key==='Escape'){if(cartEl.classList.contains('open'))setCart(false);else if(isOpen()){setNav(false);burger.focus()}}
- else if(e.key==='Tab'&&isOpen()){const f=[...nav.querySelectorAll('a'),$('#lang'),currencySelect,$('#cartOpen'),burger],a=f.indexOf(document.activeElement);if(e.shiftKey&&a<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f.length-1){e.preventDefault();f[0].focus()}}
+ else if(e.key==='Tab'&&isOpen()){const f=[...nav.querySelectorAll('a'),$('#lang'),$('#cartOpen'),burger],a=f.indexOf(document.activeElement);if(e.shiftKey&&a<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f.length-1){e.preventDefault();f[0].focus()}}
  else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&inView&&!typing&&!cartEl.classList.contains('open'))go(cur+(e.key==='ArrowRight'?1:-1))});
 
 
-
-const orderText=text=>brand ? brand + " · " + text : text;
-const draft=text=>'https://wa.me/994707191916?text='+encodeURIComponent(orderText(text));
-function updateRecipe(){
- const choices=$$('#builder select');
- const total=formatPrice(choices.reduce((sum,field)=>sum+convert(Number(field.value)),0));
- $('#b-sum').textContent=total;
- $('#b-wa').href=draft(t('order')+' '+choices.map(field=>field.selectedOptions[0].text).join(', ')+' = '+total);
-}
-$('#builder').addEventListener('change',updateRecipe);
-
-const brand=(new URLSearchParams(location.search).get('brand')||'').replaceAll('_',' ').trim();
-if(brand){
- $('.logo').textContent=brand;
- $('#visit dt').textContent=brand;
- $('footer').firstChild.textContent=brand+' · ';
-}
-
-function displayTitle(el,title){
- const split=title.lastIndexOf(' '), accent=document.createElement('em');
- accent.textContent=title.slice(split+1);
- el.replaceChildren(title.slice(0,split+1),accent);
-}
-
 function applyAll(){
- document.documentElement.lang=lang;document.title=(brand||'Ember & Bloom')+' | '+t('title');
+ document.documentElement.lang=lang;document.title='Ember & Bloom | '+t('title');
  for(const [suffix,attr] of [['',''],['-aria','aria-label'],['-ph','placeholder']]){
   $$('[data-ru'+suffix+']').forEach(el=>{
    if(!el.hasAttribute('data-en'+suffix))el.setAttribute('data-en'+suffix,attr?el.getAttribute(attr):el.textContent);
@@ -258,33 +177,12 @@ function applyAll(){
    if(attr)el.setAttribute(attr,value);else el.textContent=value
   })
  }
- if(brand){
-  $('h1').textContent=brand;
-  $('h1').style.overflowWrap=$('.logo').style.overflowWrap='anywhere';
- }
- for(const el of $$('#menu h2, #story h2'))displayTitle(el,el.textContent);
- currencySelect.value=currency;
- $$('#builder select').forEach((field,i)=>{
-  for(const option of field.options){
-   option.textContent+=' ('+(i?'+':'')+money(Number(option.value))+')';
-  }
- });
- $('.studio .headline b').textContent=money(6.5);
- $('#dailyOrder').href=draft($('.studio h3').textContent+' · 300 ml · '+money(6.5));
- updateRecipe();
  $('#lang').value=lang;drawTabs();fill();drawChips();render();drawCart();
-
  $('#dAdd').textContent=t('add');burger.setAttribute('aria-label',isOpen()?t('close'):t('open'))
 }
-$('#lang').onchange=e=>reveal(()=>{lang=e.target.value;
- const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);try{localStorage.setItem(langKey,lang)}catch{}applyAll()});
-currencySelect.onchange=()=>{
- currency=currencySelect.value;
- try{localStorage.setItem(currencyKey,currency)}catch{}
- applyAll();
-};
+$('#lang').onchange=e=>{curtain();lang=e.target.value;
+ const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);try{localStorage.setItem(langKey,lang)}catch{}applyAll()};
 theme();applyAll();
-refreshRates();
 /* ---------- reveal + parallax ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
 $$('.rv').forEach(e=>io.observe(e));
